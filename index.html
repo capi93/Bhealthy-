@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bienvenida - Ecosistema de salud </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #1e3a8a 100%);
+            min-height: 100%;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .version-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .version-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1e40af, #2563eb, #16a34a, #059669);
+        }
+
+        .version-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border-color: #1e40af;
+        }
+
+        .feature-badge {
+            background: linear-gradient(135deg, #1e40af, #1d4ed8);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .version-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #1e40af, #16a34a, #6b7280);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e40af, #16a34a);
+            border-radius: 4px;
+            transition: width 2s ease-in-out;
+        }
+
+        .timeline-container {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #1e40af, #e5e7eb);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -6px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #1e40af;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .stats-counter {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1e40af, #16a34a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-button {
+            background: linear-gradient(135deg, #1e40af, #1d4ed8);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
+        }
+
+        .welcome-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(30, 64, 175, 0.4);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="p-6">
+  <div class="max-w-7xl mx-auto"><!-- Header de Bienvenida -->
+   <div class="welcome-card p-12 mb-8 text-center">
+    <div class="floating-animation mb-8">
+     <div class="text-8xl mb-4 pulse-animation">
+      🚑
+     </div>
+    </div>
+    <h1 class="text-5xl font-black mb-4 gradient-text" id="welcomeTitle">Bhealthy "cuidamos lo más importante"</h1>
+    <div class="text-2xl font-semibold text-gray-700 mb-2" id="institutionName">
+     ECOSITEMA DE SALUD PARA LATAM
+    </div>
+    <p class="text-xl text-gray-600 mb-6" id="welcomeMessage">Bienvenido al ecosistema de salud más completo</p>
+    <div class="inline-block bg-gradient-to-r from-blue-600 to-green-600 text-white px-8 py-3 rounded-full font-bold text-lg mb-8" id="systemVersion">
+     Versión 3.0 - Completa
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
+     <div class="text-center">
+      <div class="stats-counter" id="totalFeatures">
+       25+
+      </div>
+      <p class="text-gray-600 font-semibold">Funcionalidades</p>
+     </div>
+     <div class="text-center">
+      <div class="stats-counter">
+       3
+      </div>
+      <p class="text-gray-600 font-semibold">Versiones Desarrolladas</p>
+     </div>
+     <div class="text-center">
+      <div class="stats-counter">
+       999
+      </div>
+      <p class="text-gray-600 font-semibold">Registros Máximos</p>
+     </div>
+     <div class="text-center">
+      <div class="stats-counter">
+       24/7
+      </div>
+      <p class="text-gray-600 font-semibold">Disponibilidad</p>
+     </div>
+    </div>
+   </div><!-- Evolución del Sistema -->
+   <div class="welcome-card p-8 mb-8">
+    <h2 class="text-3xl font-bold text-center mb-8"><span class="gradient-text">Evolución del Sistema</span></h2>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8"><!-- Versión 1.0 -->
+     <div class="version-card p-6 relative">
+      <div class="version-badge" style="background: linear-gradient(135deg, #ca8a04, #a16207);">
+       V1.0
+      </div>
+      <div class="text-4xl mb-4">
+       🏗️
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 mb-4">Versión 1.0 - Base</h3>
+      <p class="text-gray-600 mb-4">Fundamentos del sistema con funcionalidades básicas</p>
+      <div class="progress-bar mb-4">
+       <div class="progress-fill" style="width: 30%;"></div>
+      </div>
+      <div class="space-y-2 mb-4"><span class="feature-badge">Estructura HTML</span> <span class="feature-badge">CSS Básico</span> <span class="feature-badge">JavaScript Simple</span> <span class="feature-badge">Formularios</span> <span class="feature-badge">Validaciones</span>
+      </div>
+      <div class="timeline-container">
+       <div class="timeline-line"></div>
+       <div class="space-y-4">
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Estructura Base</p>
+          <p class="text-gray-600">HTML semántico y responsive</p>
+         </div>
+        </div>
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Estilos Iniciales</p>
+          <p class="text-gray-600">CSS personalizado y Tailwind</p>
+         </div>
+        </div>
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Interactividad</p>
+          <p class="text-gray-600">JavaScript básico</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Versión 2.0 -->
+     <div class="version-card p-6 relative">
+      <div class="version-badge" style="background: linear-gradient(135deg, #ea580c, #dc2626);">
+       V2.0
+      </div>
+      <div class="text-4xl mb-4">
+       ⚡
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 mb-4">Versión 2.0 - Avanzada</h3>
+      <p class="text-gray-600 mb-4">Funcionalidades médicas y gestión de datos</p>
+      <div class="progress-bar mb-4">
+       <div class="progress-fill" style="width: 70%;"></div>
+      </div>
+      <div class="space-y-2 mb-4"><span class="feature-badge">Data SDK</span> <span class="feature-badge">Triage System</span> <span class="feature-badge">Signos Vitales</span> <span class="feature-badge">Medicamentos</span> <span class="feature-badge">Seguimiento</span> <span class="feature-badge">Reportes</span>
+      </div>
+      <div class="timeline-container">
+       <div class="timeline-line"></div>
+       <div class="space-y-4">
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Persistencia de Datos</p>
+          <p class="text-gray-600">Integración con Data SDK</p>
+         </div>
+        </div>
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Sistema de Triage</p>
+          <p class="text-gray-600">5 niveles de prioridad</p>
+         </div>
+        </div>
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Gestión Médica</p>
+          <p class="text-gray-600">Vitales y medicamentos</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Versión 3.0 -->
+     <div class="version-card p-6 relative pulse-animation">
+      <div class="version-badge">
+       V3.0
+      </div>
+      <div class="text-4xl mb-4">
+       🚀
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 mb-4">Versión 3.0 - Completa</h3>
+      <p class="text-gray-600 mb-4">Sistema integral con autenticación y gestión completa</p>
+      <div class="progress-bar mb-4">
+       <div class="progress-fill" style="width: 100%;"></div>
+      </div>
+      <div class="space-y-2 mb-4"><span class="feature-badge">Autenticación</span> <span class="feature-badge">Roles y Permisos</span> <span class="feature-badge">Dashboard</span> <span class="feature-badge">Tiempo Real</span> <span class="feature-badge">Estadísticas</span> <span class="feature-badge">Flota GPS</span> <span class="feature-badge">Archivos CSS</span>
+      </div>
+      <div class="timeline-container">
+       <div class="timeline-line"></div>
+       <div class="space-y-4">
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Sistema de Usuarios</p>
+          <p class="text-gray-600">Login, registro y roles</p>
+         </div>
+        </div>
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Dashboard Completo</p>
+          <p class="text-gray-600">Métricas y seguimiento</p>
+         </div>
+        </div>
+        <div class="relative">
+         <div class="timeline-dot"></div>
+         <div class="text-sm">
+          <p class="font-semibold">Arquitectura Modular</p>
+          <p class="text-gray-600">CSS separado y optimizado</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Funcionalidades Principales -->
+   <div class="welcome-card p-8 mb-8">
+    <h2 class="text-3xl font-bold text-center mb-8"><span class="gradient-text">Funcionalidades Principales</span></h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+     <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200">
+      <div class="text-4xl mb-3">
+       🔐
+      </div>
+      <h4 class="font-bold text-blue-800 mb-2">Autenticación Segura</h4>
+      <p class="text-sm text-blue-600">Login, registro y gestión de usuarios con roles específicos</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border-2 border-green-200">
+      <div class="text-4xl mb-3">
+       📞
+      </div>
+      <h4 class="font-bold text-green-800 mb-2">Gestión de Llamadas</h4>
+      <p class="text-sm text-green-600">Registro completo de emergencias con seguimiento de estados</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border-2 border-gray-200">
+      <div class="text-4xl mb-3">
+       🏥
+      </div>
+      <h4 class="font-bold text-gray-800 mb-2">Sistema de Triage</h4>
+      <p class="text-sm text-gray-600">Clasificación automática por niveles de prioridad médica</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200">
+      <div class="text-4xl mb-3">
+       💓
+      </div>
+      <h4 class="font-bold text-blue-800 mb-2">Signos Vitales</h4>
+      <p class="text-sm text-blue-600">Registro completo de parámetros médicos del paciente</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border-2 border-green-200">
+      <div class="text-4xl mb-3">
+       💊
+      </div>
+      <h4 class="font-bold text-green-800 mb-2">Control de Medicamentos</h4>
+      <p class="text-sm text-green-600">Gestión de medicamentos de emergencia administrados</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border-2 border-gray-200">
+      <div class="text-4xl mb-3">
+       📍
+      </div>
+      <h4 class="font-bold text-gray-800 mb-2">Seguimiento GPS</h4>
+      <p class="text-sm text-gray-600">Ubicación en tiempo real de ambulancias en servicio</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200">
+      <div class="text-4xl mb-3">
+       🚑
+      </div>
+      <h4 class="font-bold text-blue-800 mb-2">Gestión de Flota</h4>
+      <p class="text-sm text-blue-600">Control completo de vehículos y tripulaciones</p>
+     </div>
+     <div class="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border-2 border-green-200">
+      <div class="text-4xl mb-3">
+       📊
+      </div>
+      <h4 class="font-bold text-green-800 mb-2">Dashboard y Reportes</h4>
+      <p class="text-sm text-green-600">Métricas en tiempo real y estadísticas detalladas</p>
+     </div>
+    </div>
+   </div><!-- Tecnologías Utilizadas -->
+   <div class="welcome-card p-8 mb-8">
+    <h2 class="text-3xl font-bold text-center mb-8"><span class="gradient-text">Tecnologías y Herramientas</span></h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+     <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <div class="text-3xl mb-2">
+       🌐
+      </div>
+      <p class="font-semibold text-blue-800">HTML5</p>
+      <p class="text-xs text-blue-600">Estructura</p>
+     </div>
+     <div class="text-center p-4 bg-green-50 rounded-lg border border-green-200">
+      <div class="text-3xl mb-2">
+       🎨
+      </div>
+      <p class="font-semibold text-green-800">CSS3</p>
+      <p class="text-xs text-green-600">Estilos</p>
+     </div>
+     <div class="text-center p-4 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="text-3xl mb-2">
+       ⚡
+      </div>
+      <p class="font-semibold text-gray-800">JavaScript</p>
+      <p class="text-xs text-gray-600">Funcionalidad</p>
+     </div>
+     <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <div class="text-3xl mb-2">
+       🎯
+      </div>
+      <p class="font-semibold text-blue-800">Tailwind CSS</p>
+      <p class="text-xs text-blue-600">Framework</p>
+     </div>
+     <div class="text-center p-4 bg-green-50 rounded-lg border border-green-200">
+      <div class="text-3xl mb-2">
+       💾
+      </div>
+      <p class="font-semibold text-green-800">Data SDK</p>
+      <p class="text-xs text-green-600">Persistencia</p>
+     </div>
+     <div class="text-center p-4 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="text-3xl mb-2">
+       🔧
+      </div>
+      <p class="font-semibold text-gray-800">Element SDK</p>
+      <p class="text-xs text-gray-600">Configuración</p>
+     </div>
+    </div>
+   </div><!-- Estadísticas del Desarrollo -->
+   <div class="welcome-card p-8 mb-8">
+    <h2 class="text-3xl font-bold text-center mb-8"><span class="gradient-text">Estadísticas del Desarrollo</span></h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+     <div class="text-center">
+      <div class="stats-counter">
+       3,500+
+      </div>
+      <p class="text-gray-600 font-semibold">Líneas de Código</p>
+      <div class="progress-bar mt-2">
+       <div class="progress-fill" style="width: 100%;"></div>
+      </div>
+     </div>
+     <div class="text-center">
+      <div class="stats-counter">
+       75+
+      </div>
+      <p class="text-gray-600 font-semibold">Funciones JavaScript</p>
+      <div class="progress-bar mt-2">
+       <div class="progress-fill" style="width: 85%;"></div>
+      </div>
+     </div>
+     <div class="text-center">
+      <div class="stats-counter">
+       20+
+      </div>
+      <p class="text-gray-600 font-semibold">Campos de Datos</p>
+      <div class="progress-bar mt-2">
+       <div class="progress-fill" style="width: 90%;"></div>
+      </div>
+     </div>
+     <div class="text-center">
+      <div class="stats-counter">
+       100%
+      </div>
+      <p class="text-gray-600 font-semibold">Funcional</p>
+      <div class="progress-bar mt-2">
+       <div class="progress-fill" style="width: 100%;"></div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Call to Action -->
+   <div class="welcome-card p-12 text-center">
+    <h2 class="text-3xl font-bold mb-6"><span class="gradient-text">¡Sistema Listo para Usar!</span></h2>
+    <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">El ecosistema de salud Bhealthy ha evolucionado desde una estructura básica hasta convertirse en una plataforma completa para la gestión integral de servicios de salud, Pensada en primer lugar para los Pacientes e interconectando  a todos los Profesionales de la salud en cualquier nivel de la atención medica.
+    <div class="flex flex-wrap justify-center gap-4 mb-8"><button class="welcome-button"> 🚀 Acceder al Sistema </button> <button class="welcome-button" style="background: linear-gradient(135deg, #16a34a, #15803d);"> 📖 Ver Documentación </button> <button class="welcome-button" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);"> 🔧 Panel de Administración </button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+     <div class="text-center">
+      <div class="text-3xl mb-2">
+       🏆
+      </div>
+      <p class="font-semibold text-gray-700">Sistema Completo</p>
+      <p class="text-sm text-gray-500">Todas las funcionalidades implementadas</p>
+     </div>
+     <div class="text-center">
+      <div class="text-3xl mb-2">
+       ⚡
+      </div>
+      <p class="font-semibold text-gray-700">Alto Rendimiento</p>
+      <p class="text-sm text-gray-500">Optimizado para uso profesional</p>
+     </div>
+     <div class="text-center">
+      <div class="text-3xl mb-2">
+       🔒
+      </div>
+      <p class="font-semibold text-gray-700">Seguro y Confiable</p>
+      <p class="text-sm text-gray-500">Autenticación y validaciones completas</p>
+     </div>
+    </div>
+    <div class="border-t pt-8 mt-8">
+     <p class="text-gray-600 mb-2"><strong>Desarrollo Evolutivo:</strong> De la Versión 1.0 básica a la Versión 3.0 completa</p>
+     <p class="text-sm text-gray-500">Cada versión ha agregado funcionalidades críticas para crear un sistema integral de expedientes clinicos, identidicación de pacientes y un sistema de  emergencias médicas eficiente</p>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuración por defecto
+        const defaultConfig = {
+            welcome_title: "Bhealthy \"cuidamos lo más importante\"",
+            institution_name: "Ecosistema de salud para LATAM",
+            system_version: "Versión 3.0 - Completa",
+            welcome_message: "Bienvenido al ecosistema de salud más completo"
+        };
+
+        // Función para actualizar la UI basada en la configuración
+        async function onConfigChange(config) {
+            const welcomeTitle = config.welcome_title || defaultConfig.welcome_title;
+            const institutionName = config.institution_name || defaultConfig.institution_name;
+            const systemVersion = config.system_version || defaultConfig.system_version;
+            const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+
+            document.getElementById('welcomeTitle').textContent = welcomeTitle;
+            document.getElementById('institutionName').textContent = institutionName;
+            document.getElementById('systemVersion').textContent = systemVersion;
+            document.getElementById('welcomeMessage').textContent = welcomeMessage;
+        }
+
+        // Función para mapear a capacidades
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        // Función para mapear a valores del panel de edición
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["welcome_title", config.welcome_title || defaultConfig.welcome_title],
+                ["institution_name", config.institution_name || defaultConfig.institution_name],
+                ["system_version", config.system_version || defaultConfig.system_version],
+                ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+            ]);
+        }
+
+        // Inicializar SDK
+        async function initializeApp() {
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+            
+            // Aplicar configuración inicial
+            await onConfigChange(defaultConfig);
+        }
+
+        // Animaciones de contador
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stats-counter');
+            counters.forEach(counter => {
+                const target = counter.textContent;
+                const isNumber = !isNaN(parseInt(target));
+                
+                if (isNumber) {
+                    const finalNumber = parseInt(target);
+                    let current = 0;
+                    const increment = finalNumber / 50;
+                    
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= finalNumber) {
+                            counter.textContent = target;
+                            clearInterval(timer);
+                        } else {
+                            counter.textContent = Math.floor(current) + (target.includes('+') ? '+' : '');
+                        }
+                    }, 30);
+                }
+            });
+        }
+
+        // Animar barras de progreso
+        function animateProgressBars() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.style.width = bar.style.width;
+                }, index * 200);
+            });
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            
+            // Iniciar animaciones después de un breve delay
+            setTimeout(() => {
+                animateCounters();
+                animateProgressBars();
+            }, 500);
+            
+            // Agregar interactividad a los botones
+            document.querySelectorAll('.welcome-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const buttonText = this.textContent.trim();
+                    
+                    // Crear notificación
+                    const notification = document.createElement('div');
+                    notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                    notification.textContent = `Funcionalidad "${buttonText}" - ¡Sistema listo para implementar!`;
+                    
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 4000);
+                });
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a17e4383e73160',t:'MTc2MjM5OTYyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

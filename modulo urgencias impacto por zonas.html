@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Vidas Salvadas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+        }
+        
+        .counter-digit {
+            position: relative;
+            width: 60px;
+            height: 90px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), inset 0 -4px 4px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin: 0 2px;
+        }
+        
+        .counter-digit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .counter-digit::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .counter-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .counter-separator {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 2px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pulse-circle {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(239, 68, 68, 0.7);
+            transform: scale(0);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .heartbeat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring__circle {
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .chart-bar {
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #3b82f6, #60a5fa);
+            border-radius: 4px 4px 0 0;
+            transition: height 1s ease;
+        }
+        
+        .bar-label {
+            font-size: 0.7rem;
+            color: #6b7280;
+            text-align: center;
+            margin-top: 4px;
+        }
+        
+        .achievement {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .achievement:hover {
+            transform: translateY(-3px);
+        }
+        
+        .achievement-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+        
+        .achievement-locked {
+            filter: grayscale(1);
+            opacity: 0.7;
+        }
+        
+        .achievement-progress {
+            height: 6px;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .achievement-progress-bar {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .life-saved-animation {
+            position: absolute;
+            animation: floatUp 3s forwards;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+        
+        .category-tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .category-tab.active {
+            color: #3b82f6;
+            border-bottom: 2px solid #3b82f6;
+        }
+        
+        .category-tab:hover:not(.active) {
+            color: #60a5fa;
+        }
+        
+        .map-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .map-marker::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: rgba(239, 68, 68, 0.5);
+            animation: pulse 2s infinite;
+            z-index: -1;
+        }
+        
+        .map-marker:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 28px;
+            padding-bottom: 24px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            z-index: 1;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 12px;
+            width: 2px;
+            height: calc(100% - 12px);
+            background-color: #e5e7eb;
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .milestone-badge {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .milestone-badge::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) rotate(45deg);
+            }
+        }
+        
+        .glow {
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 5px -5px #f59e0b;
+            }
+            to {
+                box-shadow: 0 0 20px 5px #f59e0b;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-700 to-blue-500 p-6 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Sistema de Urgencias Médicas</h1>
+                        <p class="text-blue-100">Contador de Vidas Salvadas</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold" id="currentDate">15/06/2023</p>
+                        <p class="text-sm text-blue-100" id="currentTime">10:30 AM</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pestañas de navegación -->
+            <div class="flex border-b overflow-x-auto">
+                <div class="tab px-4 py-2" data-tab="dashboard">Panel Principal</div>
+                <div class="tab px-4 py-2" data-tab="handover">Entrega al Hospital</div>
+                <div class="tab active px-4 py-2" data-tab="lives-saved">
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        Vidas Salvadas
+                        <span class="ml-2 bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full">Nuevo</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contenido de las pestañas -->
+            <div class="p-6">
+                <!-- Vidas Salvadas -->
+                <div id="lives-saved" class="tab-content active">
+                    <div class="mb-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start mb-4">
+                            <h3 class="text-lg font-semibold text-blue-800 mb-2 md:mb-0">Contador de Vidas Salvadas</h3>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                <button class="bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center" id="exportDataBtn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    Exportar Datos
+                                </button>
+                                
+                                <button class="bg-green-600 text-white px-3 py-1 rounded text-sm flex items-center" id="printReportBtn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                    </svg>
+                                    Imprimir Reporte
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Contador Principal -->
+                        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow-lg p-6 mb-6 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-full">
+                                <div class="absolute top-1/4 left-1/4 w-8 h-8">
+                                    <div class="pulse-circle"></div>
+                                </div>
+                                <div class="absolute top-1/3 right-1/4 w-6 h-6">
+                                    <div class="pulse-circle"></div>
+                                </div>
+                                <div class="absolute bottom-1/4 left-1/3 w-10 h-10">
+                                    <div class="pulse-circle"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex flex-col items-center">
+                                    <h4 class="text-white text-xl font-bold mb-4">Total de Vidas Salvadas</h4>
+                                    
+                                    <div class="flex items-center justify-center mb-4">
+                                        <div class="flex">
+                                            <div class="counter-digit flex items-center justify-center">
+                                                <span class="counter-value" id="digit1">1</span>
+                                            </div>
+                                            <div class="counter-digit flex items-center justify-center">
+                                                <span class="counter-value" id="digit2">2</span>
+                                            </div>
+                                            <div class="counter-digit flex items-center justify-center">
+                                                <span class="counter-value" id="digit3">3</span>
+                                            </div>
+                                            <div class="counter-separator">,</div>
+                                            <div class="counter-digit flex items-center justify-center">
+                                                <span class="counter-value" id="digit4">4</span>
+                                            </div>
+                                            <div class="counter-digit flex items-center justify-center">
+                                                <span class="counter-value" id="digit5">5</span>
+                                            </div>
+                                            <div class="counter-digit flex items-center justify-center">
+                                                <span class="counter-value" id="digit6">6</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center">
+                                        <svg class="h-6 w-6 text-red-400 heartbeat mr-2" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                        </svg>
+                                        <span class="text-white text-sm">Última vida salvada: <span class="font-semibold" id="lastLifeSaved">Hace 5 minutos</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Categorías de Vidas Salvadas -->
+                        <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                            <h4 class="font-medium text-gray-800 mb-4">Categorías de Vidas Salvadas</h4>
+                            
+                            <div class="flex border-b mb-4 overflow-x-auto">
+                                <div class="category-tab px-4 py-2 active" data-category="all">Todas</div>
+                                <div class="category-tab px-4 py-2" data-category="emergency">Urgencias</div>
+                                <div class="category-tab px-4 py-2" data-category="detection">Detección Oportuna</div>
+                                <div class="category-tab px-4 py-2" data-category="obstetrics">Obstétricas</div>
+                                <div class="category-tab px-4 py-2" data-category="pediatric">Pediátricas</div>
+                                <div class="category-tab px-4 py-2" data-category="cardiac">Cardíacas</div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="stat-card bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="text-sm text-gray-500">Urgencias Médicas</p>
+                                            <p class="text-2xl font-bold text-blue-600">45,782</p>
+                                            <p class="text-xs text-green-600 flex items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                                </svg>
+                                                +12.5% vs mes anterior
+                                            </p>
+                                        </div>
+                                        <div class="bg-blue-100 p-3 rounded-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="stat-card bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="text-sm text-gray-500">Detección Oportuna</p>
+                                            <p class="text-2xl font-bold text-purple-600">32,194</p>
+                                            <p class="text-xs text-green-600 flex items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                                </svg>
+                                                +8.3% vs mes anterior
+                                            </p>
+                                        </div>
+                                        <div class="bg-purple-100 p-3 rounded-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="stat-card bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="text-sm text-gray-500">Tasa de Éxito</p>
+                                            <p class="text-2xl font-bold text-green-600">94.7%</p>
+                                            <p class="text-xs text-green-600 flex items-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                                </svg>
+                                                +2.1% vs mes anterior
+                                            </p>
+                                        </div>
+                                        <div class="bg-green-100 p-3 rounded-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h5 class="text-sm font-medium text-gray-700 mb-3">Distribución por Tipo de Emergencia</h5>
+                                <div class="chart-bar">
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 60%;" data-value="60"></div>
+                                        <div class="bar-label">Cardíacas</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 85%;" data-value="85"></div>
+                                        <div class="bar-label">Respiratorias</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 45%;" data-value="45"></div>
+                                        <div class="bar-label">Neurológicas</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 70%;" data-value="70"></div>
+                                        <div class="bar-label">Traumáticas</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 90%;" data-value="90"></div>
+                                        <div class="bar-label">Obstétricas</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 50%;" data-value="50"></div>
+                                        <div class="bar-label">Pediátricas</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 65%;" data-value="65"></div>
+                                        <div class="bar-label">Intoxicaciones</div>
+                                    </div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="bar" style="height: 40%;" data-value="40"></div>
+                                        <div class="bar-label">Otras</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Logros y Reconocimientos -->
+                        <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                            <h4 class="font-medium text-gray-800 mb-4">Logros y Reconocimientos</h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="achievement bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-center mb-2">
+                                        <div class="achievement-icon bg-yellow-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-800">Respuesta Rápida</h5>
+                                            <p class="text-xs text-gray-500">Tiempo promedio de respuesta menor a 8 minutos</p>
+                                        </div>
+                                    </div>
+                                    <div class="achievement-progress">
+                                        <div class="achievement-progress-bar bg-yellow-500" style="width: 100%;"></div>
+                                    </div>
+                                    <div class="flex justify-between items-center mt-2">
+                                        <span class="text-xs text-gray-500">Completado</span>
+                                        <span class="text-xs font-medium text-yellow-600">Nivel Oro</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="achievement bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-center mb-2">
+                                        <div class="achievement-icon bg-blue-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-800">Protocolo Perfecto</h5>
+                                            <p class="text-xs text-gray-500">100 casos seguidos con protocolo correcto</p>
+                                        </div>
+                                    </div>
+                                    <div class="achievement-progress">
+                                        <div class="achievement-progress-bar bg-blue-500" style="width: 85%;"></div>
+                                    </div>
+                                    <div class="flex justify-between items-center mt-2">
+                                        <span class="text-xs text-gray-500">85/100</span>
+                                        <span class="text-xs font-medium text-blue-600">En progreso</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="achievement bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-center mb-2">
+                                        <div class="achievement-icon bg-green-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-800">Detección Temprana</h5>
+                                            <p class="text-xs text-gray-500">500 casos de detección temprana de enfermedades</p>
+                                        </div>
+                                    </div>
+                                    <div class="achievement-progress">
+                                        <div class="achievement-progress-bar bg-green-500" style="width: 100%;"></div>
+                                    </div>
+                                    <div class="flex justify-between items-center mt-2">
+                                        <span class="text-xs text-gray-500">Completado</span>
+                                        <span class="text-xs font-medium text-green-600">Nivel Platino</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="achievement achievement-locked bg-white p-4 rounded-lg border shadow-sm">
+                                    <div class="flex items-center mb-2">
+                                        <div class="achievement-icon bg-gray-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-medium text-gray-800">Maestro de Urgencias</h5>
+                                            <p class="text-xs text-gray-500">1,000 vidas salvadas en situaciones críticas</p>
+                                        </div>
+                                    </div>
+                                    <div class="achievement-progress">
+                                        <div class="achievement-progress-bar bg-gray-400" style="width: 65%;"></div>
+                                    </div>
+                                    <div class="flex justify-between items-center mt-2">
+                                        <span class="text-xs text-gray-500">650/1000</span>
+                                        <span class="text-xs font-medium text-gray-600">En progreso</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mapa de Impacto -->
+                        <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                            <h4 class="font-medium text-gray-800 mb-4">Mapa de Impacto</h4>
+                            
+                            <div class="bg-gray-100 rounded-lg p-4 mb-4">
+                                <div class="relative w-full h-64 bg-white rounded-lg border overflow-hidden" id="impact-map">
+                                    <!-- Mapa simplificado de México -->
+                                    <svg viewBox="0 0 800 500" class="w-full h-full">
+                                        <path d="M200,100 L300,50 L400,70 L500,50 L600,100 L650,200 L700,250 L650,300 L600,350 L500,400 L400,380 L300,400 L200,350 L150,300 L100,250 L150,200 Z" fill="#e5e7eb" stroke="#d1d5db" stroke-width="2"/>
+                                    </svg>
+                                    
+                                    <!-- Marcadores de impacto -->
+                                    <div class="map-marker" style="top: 30%; left: 25%;" title="Ciudad de México: 45,230 vidas"></div>
+                                    <div class="map-marker" style="top: 20%; left: 40%;" title="Monterrey: 23,450 vidas"></div>
+                                    <div class="map-marker" style="top: 40%; left: 60%;" title="Guadalajara: 18,720 vidas"></div>
+                                    <div class="map-marker" style="top: 60%; left: 30%;" title="Puebla: 12,340 vidas"></div>
+                                    <div class="map-marker" style="top: 50%; left: 70%;" title="Cancún: 9,870 vidas"></div>
+                                    <div class="map-marker" style="top: 70%; left: 50%;" title="Oaxaca: 7,650 vidas"></div>
+                                    <div class="map-marker" style="top: 25%; left: 75%;" title="Veracruz: 11,230 vidas"></div>
+                                    <div class="map-marker" style="top: 15%; left: 60%;" title="Tijuana: 8,940 vidas"></div>
+                                </div>
+                                
+                                <div class="flex justify-between items-center mt-2 text-xs text-gray-500">
+                                    <span>Haz clic en los puntos para ver detalles</span>
+                                    <span>Última actualización: Hoy, 10:15 AM</span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2">Top 3 Regiones</h5>
+                                    <ol class="space-y-2">
+                                        <li class="flex items-center">
+                                            <div class="bg-blue-100 h-6 w-6 rounded-full flex items-center justify-center text-sm font-medium text-blue-600 mr-2">1</div>
+                                            <div>
+                                                <p class="text-sm font-medium">Ciudad de México</p>
+                                                <p class="text-xs text-gray-500">45,230 vidas salvadas</p>
+                                            </div>
+                                        </li>
+                                        <li class="flex items-center">
+                                            <div class="bg-blue-100 h-6 w-6 rounded-full flex items-center justify-center text-sm font-medium text-blue-600 mr-2">2</div>
+                                            <div>
+                                                <p class="text-sm font-medium">Monterrey</p>
+                                                <p class="text-xs text-gray-500">23,450 vidas salvadas</p>
+                                            </div>
+                                        </li>
+                                        <li class="flex items-center">
+                                            <div class="bg-blue-100 h-6 w-6 rounded-full flex items-center justify-center text-sm font-medium text-blue-600 mr-2">3</div>
+                                            <div>
+                                                <p class="text-sm font-medium">Guadalajara</p>
+                                                <p class="text-xs text-gray-500">18,720 vidas salvadas</p>
+                                            </div>
+                                        </li>
+                                    </ol>
+                                </div>
+                                
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2">Mayor Crecimiento</h5>
+                                    <div class="space-y-2">
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm">Cancún</span>
+                                                <span class="text-xs font-medium text-green-600">+32%</span>
+                                            </div>
+                                            <div class="h-2 bg-gray-200 rounded-full">
+                                                <div class="h-full bg-green-500 rounded-full" style="width: 32%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm">Tijuana</span>
+                                                <span class="text-xs font-medium text-green-600">+28%</span>
+                                            </div>
+                                            <div class="h-2 bg-gray-200 rounded-full">
+                                                <div class="h-full bg-green-500 rounded-full" style="width: 28%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm">Mérida</span>
+                                                <span class="text-xs font-medium text-green-600">+25%</span>
+                                            </div>
+                                            <div class="h-2 bg-gray-200 rounded-full">
+                                                <div class="h-full bg-green-500 rounded-full" style="width: 25%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white p-3 rounded-lg border">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2">Áreas de Oportunidad</h5>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center">
+                                            <div class="bg-yellow-100 p-2 rounded-full mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm">Chiapas</p>
+                                                <p class="text-xs text-gray-500">Cobertura limitada</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <div class="bg-yellow-100 p-2 rounded-full mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm">Guerrero</p>
+                                                <p class="text-xs text-gray-500">Tiempo de respuesta alto</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <div class="bg-yellow-100 p-2 rounded-full mr-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm">Oaxaca</p>
+                                                <p class="text-xs text-gray-500">Falta de equipamiento</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Hitos y Celebraciones -->
+                        <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                            <h4 class="font-medium text-gray-800 mb-4">Hitos y Celebraciones</h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div class="milestone-badge bg-gradient-to-r from-yellow-400 to-yellow-600 p-4 rounded-lg text-white text-center glow">
+                                    <div class="text-3xl font-bold mb-1">100K</div>
+                                    <div class="text-sm">Vidas Salvadas</div>
+                                    <div class="text-xs mt-2">Alcanzado: 15/03/2022</div>
+                                </div>
+                                
+                                <div class="milestone-badge bg-gradient-to-r from-blue-400 to-blue-600 p-4 rounded-lg text-white text-center">
+                                    <div class="text-3xl font-bold mb-1">50K</div>
+                                    <div class="text-sm">Detecciones Oportunas</div>
+                                    <div class="text-xs mt-2">Alcanzado: 22/07/2022</div>
+                                </div>
+                                
+                                <div class="milestone-badge bg-gradient-to-r from-green-400 to-green-600 p-4 rounded-lg text-white text-center">
+                                    <div class="text-3xl font-bold mb-1">10K</div>
+                                    <div class="text-sm">Emergencias Obstétricas</div>
+                                    <div class="text-xs mt-2">Alcanzado: 08/11/2022</div>
+                                </div>
+                                
+                                <div class="milestone-badge bg-gradient-to-r from-purple-400 to-purple-600 p-4 rounded-lg text-white text-center">
+                                    <div class="text-3xl font-bold mb-1">25K</div>
+                                    <div class="text-sm">Emergencias Cardíacas</div>
+                                    <div class="text-xs mt-2">Alcanzado: 03/02/2023</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6">
+                                <h5 class="text-sm font-medium text-gray-700 mb-3">Línea de Tiempo de Logros</h5>
+                                <div class="space-y-4">
+                                    <div class="timeline-item">
+                                        <h6 class="text-sm font-medium text-gray-800">Primera vida salvada</h6>
+                                        <p class="text-xs text-gray-500">15 de enero, 2020</p>
+                                        <p class="text-xs text-gray-600 mt-1">Inicio del programa de urgencias médicas con el primer caso exitoso.</p>
+                                    </div>
+                                    
+                                    <div class="timeline-item">
+                                        <h6 class="text-sm font-medium text-gray-800">10,000 vidas salvadas</h6>
+                                        <p class="text-xs text-gray-500">3 de junio, 2020</p>
+                                        <p class="text-xs text-gray-600 mt-1">Alcanzamos las 10,000 vidas salvadas en tiempo récord.</p>
+                                    </div>
+                                    
+                                    <div class="timeline-item">
+                                        <h6 class="text-sm font-medium text-gray-800">Implementación del sistema de detección temprana</h6>
+                                        <p class="text-xs text-gray-500">12 de octubre, 2020</p>
+                                        <p class="text-xs text-gray-600 mt-1">Lanzamiento del sistema de detección temprana de enfermedades.</p>
+                                    </div>
+                                    
+                                    <div class="timeline-item">
+                                        <h6 class="text-sm font-medium text-gray-800">50,000 vidas salvadas</h6>
+                                        <p class="text-xs text-gray-500">25 de marzo, 2021</p>
+                                        <p class="text-xs text-gray-600 mt-1">Celebración del hito de 50,000 vidas salvadas.</p>
+                                    </div>
+                                    
+                                    <div class="timeline-item">
+                                        <h6 class="text-sm font-medium text-gray-800">100,000 vidas salvadas</h6>
+                                        <p class="text-xs text-gray-500">15 de marzo, 2022</p>
+                                        <p class="text-xs text-gray-600 mt-1">Gran celebración por alcanzar las 100,000 vidas salvadas.</p>
+                                    </div>
+                                    
+                                    <div class="timeline-item">
+                                        <h6 class="text-sm font-medium text-blue-800">Hoy: 123,456 vidas salvadas</h6>
+                                        <p class="text-xs text-gray-500">15 de junio, 2023</p>
+                                        <p class="text-xs text-gray-600 mt-1">Continuamos salvando vidas cada día.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Añadir Nueva Vida Salvada -->
+                        <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                            <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Registrar Nueva Vida Salvada
+                            </h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Emergencia</label>
+                                        <select class="w-full p-2 border rounded-md" id="emergencyType">
+                                            <option value="">Seleccionar tipo...</option>
+                                            <option value="cardiac">Cardíaca</option>
+                                            <option value="respiratory">Respiratoria</option>
+                                            <option value="neurological">Neurológica</option>
+                                            <option value="trauma">Traumática</option>
+                                            <option value="obstetric">Obstétrica</option>
+                                            <option value="pediatric">Pediátrica</option>
+                                            <option value="poisoning">Intoxicación</option>
+                                            <option value="detection">Detección Oportuna</option>
+                                            <option value="other">Otra</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fecha y Hora</label>
+                                        <input type="datetime-local" class="w-full p-2 border rounded-md" id="emergencyDateTime">
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
+                                        <input type="text" class="w-full p-2 border rounded-md" placeholder="Ciudad, Estado" id="emergencyLocation">
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Personal Involucrado</label>
+                                        <input type="text" class="w-full p-2 border rounded-md" placeholder="Nombres separados por comas" id="emergencyPersonnel">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Descripción de la Emergencia</label>
+                                        <textarea class="w-full p-2 border rounded-md" rows="3" placeholder="Describa brevemente la situación..." id="emergencyDescription"></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Procedimientos Realizados</label>
+                                        <textarea class="w-full p-2 border rounded-md" rows="3" placeholder="Liste los procedimientos..." id="emergencyProcedures"></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Resultado</label>
+                                        <select class="w-full p-2 border rounded-md" id="emergencyOutcome">
+                                            <option value="saved">Vida Salvada</option>
+                                            <option value="improved">Condición Mejorada</option>
+                                            <option value="stabilized">Estabilizado</option>
+                                            <option value="transferred">Transferido a Hospital</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="flex justify-end mt-6">
+                                        <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm flex items-center" id="saveLifeBtn">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Registrar Vida Salvada
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Actualizar fecha y hora
+            function updateDateTime() {
+                const now = new Date();
+                const dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                const timeOptions = { hour: '2-digit', minute: '2-digit' };
+                
+                document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', dateOptions);
+                document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-ES', timeOptions);
+            }
+            
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            
+            // Inicializar contador con valores aleatorios
+            function initCounter() {
+                const digits = [
+                    Math.floor(Math.random() * 2),
+                    Math.floor(Math.random() * 10),
+                    Math.floor(Math.random() * 10),
+                    Math.floor(Math.random() * 10),
+                    Math.floor(Math.random() * 10),
+                    Math.floor(Math.random() * 10)
+                ];
+                
+                for (let i = 1; i <= 6; i++) {
+                    document.getElementById(`digit${i}`).textContent = digits[i-1];
+                }
+            }
+            
+            initCounter();
+            
+            // Animación de barras
+            function animateBars() {
+                const bars = document.querySelectorAll('.bar');
+                bars.forEach(bar => {
+                    const value = bar.getAttribute('data-value');
+                    bar.style.height = '0%';
+                    setTimeout(() => {
+                        bar.style.height = `${value}%`;
+                    }, 300);
+                });
+            }
+            
+            animateBars();
+            
+            // Cambio de pestañas
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Desactivar todas las pestañas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Activar la pestaña seleccionada
+                    this.classList.add('active');
+                    
+                    // Mostrar el contenido correspondiente
+                    const tabContents = document.querySelectorAll('.tab-content');
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Cambio de categorías
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Desactivar todas las categorías
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Activar la categoría seleccionada
+                    this.classList.add('active');
+                    
+                    // Aquí se implementaría la lógica para filtrar por categoría
+                    console.log(`Categoría seleccionada: ${category}`);
+                });
+            });
+            
+            // Función para incrementar contador
+            function incrementCounter() {
+                // Obtener valores actuales
+                const digits = [];
+                for (let i = 1; i <= 6; i++) {
+                    digits.push(parseInt(document.getElementById(`digit${i}`).textContent));
+                }
+                
+                // Incrementar
+                digits[5]++;
+                
+                // Manejar acarreos
+                for (let i = 5; i > 0; i--) {
+                    if (digits[i] > 9) {
+                        digits[i] = 0;
+                        digits[i-1]++;
+                    }
+                }
+                
+                // Actualizar visualización
+                for (let i = 1; i <= 6; i++) {
+                    document.getElementById(`digit${i}`).textContent = digits[i-1];
+                }
+                
+                // Actualizar última vida salvada
+                document.getElementById('lastLifeSaved').textContent = 'Justo ahora';
+                
+                // Crear animación de vida salvada
+                createLifeSavedAnimation();
+            }
+            
+            // Crear animación de "Vida Salvada"
+            function createLifeSavedAnimation() {
+                const animation = document.createElement('div');
+                animation.className = 'life-saved-animation';
+                animation.style.left = `${Math.random() * 80 + 10}%`;
+                animation.style.top = `${Math.random() * 50 + 25}%`;
+                animation.innerHTML = `
+                    <div class="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        ¡Vida Salvada!
+                    </div>
+                `;
+                
+                document.body.appendChild(animation);
+                
+                // Eliminar después de la animación
+                setTimeout(() => {
+                    document.body.removeChild(animation);
+                }, 3000);
+                
+                // Crear confeti
+                createConfetti();
+            }
+            
+            // Crear confeti
+            function createConfetti() {
+                const colors = ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa'];
+                
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.top = '0';
+                    confetti.style.width = `${Math.random() * 10 + 5}px`;
+                    confetti.style.height = `${Math.random() * 10 + 5}px`;
+                    confetti.style.opacity = '1';
+                    confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // Eliminar después de la animación
+                    setTimeout(() => {
+                        document.body.removeChild(confetti);
+                    }, 5000);
+                }
+            }
+            
+            // Botón para registrar nueva vida salvada
+            document.getElementById('saveLifeBtn').addEventListener('click', function() {
+                // Validar formulario
+                const emergencyType = document.getElementById('emergencyType').value;
+                const emergencyDescription = document.getElementById('emergencyDescription').value;
+                
+                if (!emergencyType || !emergencyDescription) {
+                    alert('Por favor complete al menos el tipo de emergencia y la descripción.');
+                    return;
+                }
+                
+                // Incrementar contador
+                incrementCounter();
+                
+                // Limpiar formulario
+                document.getElementById('emergencyType').value = '';
+                document.getElementById('emergencyDateTime').value = '';
+                document.getElementById('emergencyLocation').value = '';
+                document.getElementById('emergencyPersonnel').value = '';
+                document.getElementById('emergencyDescription').value = '';
+                document.getElementById('emergencyProcedures').value = '';
+                document.getElementById('emergencyOutcome').value = 'saved';
+                
+                // Mostrar mensaje de éxito
+                alert('¡Vida salvada registrada con éxito!');
+            });
+            
+            // Botones de exportar y imprimir
+            document.getElementById('exportDataBtn').addEventListener('click', function() {
+                alert('Exportando datos...');
+            });
+            
+            document.getElementById('printReportBtn').addEventListener('click', function() {
+                alert('Preparando reporte para impresión...');
+            });
+            
+            // Interacción con el mapa
+            const mapMarkers = document.querySelectorAll('.map-marker');
+            mapMarkers.forEach(marker => {
+                marker.addEventListener('click', function() {
+                    alert(this.getAttribute('title'));
+                });
+            });
+            
+            // Incrementar contador periódicamente (simulación)
+            setInterval(() => {
+                // 10% de probabilidad de incrementar el contador
+                if (Math.random() < 0.1) {
+                    incrementCounter();
+                }
+            }, 10000);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a8e227779063b9',t:'MTc2MjQ3NzExOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

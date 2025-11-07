@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudios de Laboratorio - Seguimiento Clínico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+        }
+        .timeline-container {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #cbd5e1;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -30px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #3b82f6;
+            z-index: 1;
+        }
+        .timeline-dot.abnormal {
+            background-color: #ef4444;
+            box-shadow: 0 0 0 2px #ef4444;
+        }
+        .timeline-content {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+        }
+        .tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            border-bottom: 3px solid #1e5799;
+            color: #1e5799;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+        .lab-value-normal {
+            color: #10b981;
+        }
+        .lab-value-abnormal {
+            color: #ef4444;
+            font-weight: 500;
+        }
+        .lab-value-warning {
+            color: #f59e0b;
+            font-weight: 500;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .sync-animation {
+            animation: rotate 1.5s linear infinite;
+        }
+        @keyframes rotate {
+            from {transform: rotate(0deg);}
+            to {transform: rotate(360deg);}
+        }
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+        .parameter-card {
+            transition: all 0.3s ease;
+        }
+        .parameter-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .welcome-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .welcome-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        .close-welcome {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-700 to-blue-500 p-6 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Estudios de Laboratorio</h1>
+                        <p class="text-blue-100">Seguimiento y Análisis de Resultados</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold" id="currentDate"></p>
+                        <p class="text-sm text-blue-100" id="currentTime"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del paciente -->
+            <div class="p-6 border-b">
+                <div class="flex flex-col md:flex-row justify-between">
+                    <div class="md:w-1/2 mb-4 md:mb-0">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3">Información del Paciente</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre:</label>
+                                <p class="bg-gray-100 p-2 rounded">Juan Pérez González</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Edad:</label>
+                                <p class="bg-gray-100 p-2 rounded">45 años</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">NSS:</label>
+                                <p class="bg-gray-100 p-2 rounded">123456789</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sexo:</label>
+                                <p class="bg-gray-100 p-2 rounded">Masculino</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-1/2 md:pl-6">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3">Resumen de Laboratorios</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-blue-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Total de estudios</p>
+                                <p class="text-2xl font-bold text-blue-700">12</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Último estudio</p>
+                                <p class="text-md font-medium text-green-700">15/05/2023</p>
+                            </div>
+                            <div class="bg-yellow-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Valores anormales</p>
+                                <p class="text-2xl font-bold text-yellow-700">3</p>
+                            </div>
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Próximo control</p>
+                                <p class="text-md font-medium text-purple-700">15/08/2023</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pestañas de navegación -->
+            <div class="flex border-b">
+                <div class="tab active px-4 py-2" data-tab="dashboard">Panel Principal</div>
+                <div class="tab px-4 py-2" data-tab="timeline">Línea de Tiempo</div>
+                <div class="tab px-4 py-2" data-tab="upload">Cargar Estudios</div>
+                <div class="tab px-4 py-2" data-tab="sync">Sincronizar Equipos</div>
+            </div>
+            
+            <!-- Contenido de las pestañas -->
+            <div class="p-6">
+                <!-- Panel Principal -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">Parámetros de Seguimiento</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                            <!-- Tarjeta de Creatinina -->
+                            <div class="parameter-card bg-white rounded-lg border p-4 shadow-sm">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">Creatinina</h4>
+                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Renal</span>
+                                </div>
+                                <div class="flex items-end space-x-2 mb-2">
+                                    <span class="text-2xl font-bold lab-value-abnormal">1.4</span>
+                                    <span class="text-gray-500 text-sm">mg/dL</span>
+                                    <span class="text-xs text-gray-500 ml-2">(0.7 - 1.2)</span>
+                                </div>
+                                <div class="h-24">
+                                    <canvas id="creatininaChart"></canvas>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 flex justify-between">
+                                    <span>Ene 2023</span>
+                                    <span>Jun 2023</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Tarjeta de Urea -->
+                            <div class="parameter-card bg-white rounded-lg border p-4 shadow-sm">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">Urea</h4>
+                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Renal</span>
+                                </div>
+                                <div class="flex items-end space-x-2 mb-2">
+                                    <span class="text-2xl font-bold lab-value-warning">45</span>
+                                    <span class="text-gray-500 text-sm">mg/dL</span>
+                                    <span class="text-xs text-gray-500 ml-2">(15 - 40)</span>
+                                </div>
+                                <div class="h-24">
+                                    <canvas id="ureaChart"></canvas>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 flex justify-between">
+                                    <span>Ene 2023</span>
+                                    <span>Jun 2023</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Tarjeta de Proteína en orina -->
+                            <div class="parameter-card bg-white rounded-lg border p-4 shadow-sm">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">Proteína en orina</h4>
+                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Renal</span>
+                                </div>
+                                <div class="flex items-end space-x-2 mb-2">
+                                    <span class="text-2xl font-bold lab-value-normal">Negativo</span>
+                                </div>
+                                <div class="h-24">
+                                    <canvas id="proteinaChart"></canvas>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 flex justify-between">
+                                    <span>Ene 2023</span>
+                                    <span>Jun 2023</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Tarjeta de Sodio -->
+                            <div class="parameter-card bg-white rounded-lg border p-4 shadow-sm">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">Sodio</h4>
+                                    <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Electrolito</span>
+                                </div>
+                                <div class="flex items-end space-x-2 mb-2">
+                                    <span class="text-2xl font-bold lab-value-normal">138</span>
+                                    <span class="text-gray-500 text-sm">mEq/L</span>
+                                    <span class="text-xs text-gray-500 ml-2">(135 - 145)</span>
+                                </div>
+                                <div class="h-24">
+                                    <canvas id="sodioChart"></canvas>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 flex justify-between">
+                                    <span>Ene 2023</span>
+                                    <span>Jun 2023</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Tarjeta de Potasio -->
+                            <div class="parameter-card bg-white rounded-lg border p-4 shadow-sm">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-medium text-gray-800">Potasio</h4>
+                                    <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Electrolito</span>
+                                </div>
+                                <div class="flex items-end space-x-2 mb-2">
+                                    <span class="text-2xl font-bold lab-value-normal">4.2</span>
+                                    <span class="text-gray-500 text-sm">mEq/L</span>
+                                    <span class="text-xs text-gray-500 ml-2">(3.5 - 5.0)</span>
+                                </div>
+                                <div class="h-24">
+                                    <canvas id="potasioChart"></canvas>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 flex justify-between">
+                                    <span>Ene 2023</span>
+                                    <span>Jun 2023</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Tarjeta para añadir nuevo parámetro -->
+                            <div class="bg-gray-50 rounded-lg border border-dashed p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors">
+                                <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center mb-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                </div>
+                                <p class="text-gray-600 font-medium">Añadir parámetro</p>
+                                <p class="text-xs text-gray-500 text-center mt-1">Personaliza tu panel de seguimiento</p>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">Gráfica de Tendencias</h3>
+                        <div class="bg-white rounded-lg border p-4 shadow-sm mb-6">
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <button class="px-3 py-1 bg-blue-600 text-white rounded-full text-sm">Creatinina</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">Urea</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">Proteína</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">Sodio</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">Potasio</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm">+ Añadir</button>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">Estudios Recientes</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Fecha</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Tipo</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Laboratorio</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Valores anormales</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm">15/05/2023</td>
+                                        <td class="py-3 px-4 text-sm">Química sanguínea</td>
+                                        <td class="py-3 px-4 text-sm">Lab Central</td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Creatinina</span>
+                                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full ml-1">Urea</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-blue-600 hover:text-blue-800 mr-2">Ver</button>
+                                            <button class="text-gray-600 hover:text-gray-800">Descargar</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm">02/04/2023</td>
+                                        <td class="py-3 px-4 text-sm">Electrolitos séricos</td>
+                                        <td class="py-3 px-4 text-sm">Lab Central</td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Normal</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-blue-600 hover:text-blue-800 mr-2">Ver</button>
+                                            <button class="text-gray-600 hover:text-gray-800">Descargar</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm">15/02/2023</td>
+                                        <td class="py-3 px-4 text-sm">Examen general de orina</td>
+                                        <td class="py-3 px-4 text-sm">Lab Central</td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Proteína +</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-blue-600 hover:text-blue-800 mr-2">Ver</button>
+                                            <button class="text-gray-600 hover:text-gray-800">Descargar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Línea de Tiempo -->
+                <div id="timeline" class="tab-content">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">Línea de Tiempo de Estudios</h3>
+                        
+                        <div class="timeline-container">
+                            <div class="timeline-line"></div>
+                            
+                            <!-- Estudio 1 -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot abnormal"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Química sanguínea</h4>
+                                            <p class="text-sm text-gray-600">15 de mayo, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Valores anormales</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Creatinina</p>
+                                            <p class="font-medium lab-value-abnormal">1.4 mg/dL</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Urea</p>
+                                            <p class="font-medium lab-value-warning">45 mg/dL</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Sodio</p>
+                                            <p class="font-medium lab-value-normal">138 mEq/L</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Potasio</p>
+                                            <p class="font-medium lab-value-normal">4.2 mEq/L</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm mr-3">Ver completo</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 2 -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Electrolitos séricos</h4>
+                                            <p class="text-sm text-gray-600">2 de abril, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Valores normales</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Sodio</p>
+                                            <p class="font-medium lab-value-normal">140 mEq/L</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Potasio</p>
+                                            <p class="font-medium lab-value-normal">4.0 mEq/L</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Cloro</p>
+                                            <p class="font-medium lab-value-normal">102 mEq/L</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Bicarbonato</p>
+                                            <p class="font-medium lab-value-normal">24 mEq/L</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm mr-3">Ver completo</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 3 -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot abnormal"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Examen general de orina</h4>
+                                            <p class="text-sm text-gray-600">15 de febrero, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Valores alterados</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Proteína</p>
+                                            <p class="font-medium lab-value-warning">Positivo (+)</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Glucosa</p>
+                                            <p class="font-medium lab-value-normal">Negativo</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Leucocitos</p>
+                                            <p class="font-medium lab-value-normal">0-2 /campo</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Eritrocitos</p>
+                                            <p class="font-medium lab-value-normal">0-1 /campo</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm mr-3">Ver completo</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 4 -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Química sanguínea</h4>
+                                            <p class="text-sm text-gray-600">10 de enero, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Valores normales</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Creatinina</p>
+                                            <p class="font-medium lab-value-normal">1.1 mg/dL</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Urea</p>
+                                            <p class="font-medium lab-value-normal">35 mg/dL</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Sodio</p>
+                                            <p class="font-medium lab-value-normal">139 mEq/L</p>
+                                        </div>
+                                        <div class="bg-gray-50 p-2 rounded">
+                                            <p class="text-xs text-gray-500">Potasio</p>
+                                            <p class="font-medium lab-value-normal">4.1 mEq/L</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm mr-3">Ver completo</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Botón para cargar más -->
+                            <div class="flex justify-center mt-6">
+                                <button class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                    Cargar más estudios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cargar Estudios -->
+                <div id="upload" class="tab-content">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">Cargar Nuevos Estudios</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-2">Cargar archivo</h4>
+                                <div id="uploadArea" class="upload-area">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                    <p class="text-gray-600 mb-2">Arrastra y suelta archivos aquí</p>
+                                    <p class="text-gray-500 text-sm mb-3">o</p>
+                                    <label class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded cursor-pointer">
+                                        Seleccionar archivo
+                                        <input type="file" class="hidden" id="fileInput" accept=".pdf,.jpg,.png,.doc,.docx,.xls,.xlsx">
+                                    </label>
+                                    <p class="text-xs text-gray-500 mt-3">Formatos aceptados: PDF, JPG, PNG, DOC, XLS</p>
+                                </div>
+                                
+                                <div id="uploadProgress" class="mt-4 hidden">
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium text-gray-700">Subiendo archivo...</span>
+                                        <span class="text-sm font-medium text-gray-700">75%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-600 h-2 rounded-full" style="width: 75%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-2">Información del estudio</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de estudio:</label>
+                                        <select class="w-full p-2 border rounded">
+                                            <option>Química sanguínea</option>
+                                            <option>Electrolitos séricos</option>
+                                            <option>Examen general de orina</option>
+                                            <option>Perfil hepático</option>
+                                            <option>Perfil lipídico</option>
+                                            <option>Hemograma completo</option>
+                                            <option>Otro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fecha del estudio:</label>
+                                        <input type="date" class="w-full p-2 border rounded">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Laboratorio:</label>
+                                        <input type="text" class="w-full p-2 border rounded" placeholder="Nombre del laboratorio">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Notas adicionales:</label>
+                                        <textarea class="w-full p-2 border rounded" rows="3" placeholder="Observaciones o información adicional"></textarea>
+                                    </div>
+                                    
+                                    <div class="pt-2">
+                                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">
+                                            Cargar estudio
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <h4 class="font-medium text-gray-700 mb-3">Estudios cargados recientemente</h4>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                                    <thead class="bg-gray-100">
+                                        <tr>
+                                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Archivo</th>
+                                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Tipo</th>
+                                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Fecha</th>
+                                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Estado</th>
+                                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y">
+                                        <tr>
+                                            <td class="py-3 px-4 text-sm">
+                                                <div class="flex items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                                    </svg>
+                                                    Resultados_Mayo_2023.pdf
+                                                </div>
+                                            </td>
+                                            <td class="py-3 px-4 text-sm">Química sanguínea</td>
+                                            <td class="py-3 px-4 text-sm">15/05/2023</td>
+                                            <td class="py-3 px-4 text-sm">
+                                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Procesado</span>
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <button class="text-blue-600 hover:text-blue-800 mr-2">Ver</button>
+                                                <button class="text-red-600 hover:text-red-800">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-3 px-4 text-sm">
+                                                <div class="flex items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                                    </svg>
+                                                    EGO_Febrero_2023.jpg
+                                                </div>
+                                            </td>
+                                            <td class="py-3 px-4 text-sm">Examen general de orina</td>
+                                            <td class="py-3 px-4 text-sm">15/02/2023</td>
+                                            <td class="py-3 px-4 text-sm">
+                                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Procesado</span>
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <button class="text-blue-600 hover:text-blue-800 mr-2">Ver</button>
+                                                <button class="text-red-600 hover:text-red-800">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sincronizar Equipos -->
+                <div id="sync" class="tab-content">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-4">Sincronización con Equipos de Laboratorio</h3>
+                        
+                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-blue-700">
+                                        Conecte directamente con equipos de laboratorio compatibles para importar resultados automáticamente.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-3">Equipos disponibles</h4>
+                                
+                                <div class="space-y-4">
+                                    <!-- Equipo 1 -->
+                                    <div class="bg-white rounded-lg border p-4">
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium">Analizador Químico XL-200</h5>
+                                                    <p class="text-sm text-gray-500">Lab Central - Sala 3</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Conectado</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex justify-end">
+                                            <button class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded">
+                                                Sincronizar ahora
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Equipo 2 -->
+                                    <div class="bg-white rounded-lg border p-4">
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium">Analizador de Orina UR-500</h5>
+                                                    <p class="text-sm text-gray-500">Lab Central - Sala 2</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded-full">Desconectado</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex justify-end">
+                                            <button class="text-sm bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded">
+                                                Conectar
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Equipo 3 -->
+                                    <div class="bg-white rounded-lg border p-4">
+                                        <div class="flex justify-between items-center">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium">Electrolitos EL-100</h5>
+                                                    <p class="text-sm text-gray-500">Lab Central - Sala 1</p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Conectado</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 flex justify-end">
+                                            <button class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded">
+                                                Sincronizar ahora
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button class="flex items-center text-blue-600 hover:text-blue-800">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                        Añadir nuevo equipo
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-3">Historial de sincronización</h4>
+                                
+                                <div class="bg-white rounded-lg border overflow-hidden">
+                                    <div class="p-4 border-b">
+                                        <div class="flex justify-between items-center">
+                                            <h5 class="font-medium">Analizador Químico XL-200</h5>
+                                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Completado</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mt-1">15/05/2023 - 10:45 AM</p>
+                                        <p class="text-sm mt-2">Se importaron 5 resultados correctamente.</p>
+                                    </div>
+                                    
+                                    <div class="p-4 border-b">
+                                        <div class="flex justify-between items-center">
+                                            <h5 class="font-medium">Electrolitos EL-100</h5>
+                                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Completado</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mt-1">02/04/2023 - 09:30 AM</p>
+                                        <p class="text-sm mt-2">Se importaron 3 resultados correctamente.</p>
+                                    </div>
+                                    
+                                    <div class="p-4 border-b">
+                                        <div class="flex justify-between items-center">
+                                            <h5 class="font-medium">Analizador de Orina UR-500</h5>
+                                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Parcial</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mt-1">15/02/2023 - 11:20 AM</p>
+                                        <p class="text-sm mt-2">Se importaron 2 de 3 resultados. Error en 1 resultado.</p>
+                                    </div>
+                                    
+                                    <div class="p-4">
+                                        <div class="flex justify-between items-center">
+                                            <h5 class="font-medium">Analizador Químico XL-200</h5>
+                                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Completado</span>
+                                        </div>
+                                        <p class="text-sm text-gray-500 mt-1">10/01/2023 - 08:15 AM</p>
+                                        <p class="text-sm mt-2">Se importaron 4 resultados correctamente.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-6">
+                                    <h4 class="font-medium text-gray-700 mb-3">Sincronización automática</h4>
+                                    
+                                    <div class="bg-white rounded-lg border p-4">
+                                        <div class="flex items-center mb-4">
+                                            <input type="checkbox" id="autoSync" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="autoSync" class="ml-2 block text-sm text-gray-700">
+                                                Activar sincronización automática
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="space-y-3">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Frecuencia:</label>
+                                                <select class="w-full p-2 border rounded">
+                                                    <option>Cada hora</option>
+                                                    <option selected>Cada 6 horas</option>
+                                                    <option>Cada 12 horas</option>
+                                                    <option>Diariamente</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Notificar cuando:</label>
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center">
+                                                        <input type="checkbox" id="notifyNew" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" checked>
+                                                        <label for="notifyNew" class="ml-2 block text-sm text-gray-700">
+                                                            Hay nuevos resultados
+                                                        </label>
+                                                    </div>
+                                                    <div class="flex items-center">
+                                                        <input type="checkbox" id="notifyAbnormal" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" checked>
+                                                        <label for="notifyAbnormal" class="ml-2 block text-sm text-gray-700">
+                                                            Hay valores anormales
+                                                        </label>
+                                                    </div>
+                                                    <div class="flex items-center">
+                                                        <input type="checkbox" id="notifyError" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" checked>
+                                                        <label for="notifyError" class="ml-2 block text-sm text-gray-700">
+                                                            Ocurre un error de sincronización
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-4 flex justify-end">
+                                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                                                Guardar configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Botones de acción -->
+            <div class="p-6 bg-gray-50 border-t flex justify-between">
+                <button class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded">Volver a Consulta</button>
+                <div>
+                    <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded mr-2">Exportar Datos</button>
+                    <button class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded">Imprimir Reporte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para ver estudio completo -->
+    <div id="viewStudyModal" class="welcome-modal hidden">
+        <div class="welcome-content max-w-4xl">
+            <span class="close-welcome" id="closeViewStudy">&times;</span>
+            <h2 class="text-xl font-bold mb-4 text-blue-800">Química Sanguínea - 15/05/2023</h2>
+            
+            <div class="mb-4 flex justify-between items-center">
+                <div>
+                    <p class="text-sm text-gray-600">Laboratorio: Lab Central</p>
+                    <p class="text-sm text-gray-600">Médico solicitante: Dr. Roberto Méndez</p>
+                </div>
+                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Valores anormales</span>
+            </div>
+            
+            <div class="overflow-x-auto mb-6">
+                <table class="min-w-full bg-white border">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600 border-b">Parámetro</th>
+                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600 border-b">Resultado</th>
+                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600 border-b">Unidades</th>
+                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600 border-b">Valores de referencia</th>
+                            <th class="py-2 px-4 text-left text-sm font-medium text-gray-600 border-b">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Glucosa</td>
+                            <td class="py-3 px-4 text-sm">95</td>
+                            <td class="py-3 px-4 text-sm">mg/dL</td>
+                            <td class="py-3 px-4 text-sm">70 - 100</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Normal</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Urea</td>
+                            <td class="py-3 px-4 text-sm font-medium text-yellow-600">45</td>
+                            <td class="py-3 px-4 text-sm">mg/dL</td>
+                            <td class="py-3 px-4 text-sm">15 - 40</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Elevado</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Creatinina</td>
+                            <td class="py-3 px-4 text-sm font-medium text-red-600">1.4</td>
+                            <td class="py-3 px-4 text-sm">mg/dL</td>
+                            <td class="py-3 px-4 text-sm">0.7 - 1.2</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Alto</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Ácido úrico</td>
+                            <td class="py-3 px-4 text-sm">5.2</td>
+                            <td class="py-3 px-4 text-sm">mg/dL</td>
+                            <td class="py-3 px-4 text-sm">3.5 - 7.2</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Normal</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Sodio</td>
+                            <td class="py-3 px-4 text-sm">138</td>
+                            <td class="py-3 px-4 text-sm">mEq/L</td>
+                            <td class="py-3 px-4 text-sm">135 - 145</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Normal</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Potasio</td>
+                            <td class="py-3 px-4 text-sm">4.2</td>
+                            <td class="py-3 px-4 text-sm">mEq/L</td>
+                            <td class="py-3 px-4 text-sm">3.5 - 5.0</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Normal</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 text-sm">Cloro</td>
+                            <td class="py-3 px-4 text-sm">102</td>
+                            <td class="py-3 px-4 text-sm">mEq/L</td>
+                            <td class="py-3 px-4 text-sm">98 - 107</td>
+                            <td class="py-3 px-4 text-sm">
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Normal</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mb-4">
+                <h3 class="font-medium text-gray-700 mb-2">Observaciones</h3>
+                <p class="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                    Se observa elevación de creatinina y urea, sugestivo de alteración en la función renal. 
+                    Se recomienda seguimiento y valoración nefrológica.
+                </p>
+            </div>
+            
+            <div class="mb-4">
+                <h3 class="font-medium text-gray-700 mb-2">Comparación con estudios previos</h3>
+                <div class="chart-container">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3">
+                <button class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded">Descargar PDF</button>
+                <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded">Añadir a expediente</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para sincronización en progreso -->
+    <div id="syncProgressModal" class="welcome-modal hidden">
+        <div class="welcome-content max-w-md">
+            <h2 class="text-xl font-bold mb-4 text-blue-800">Sincronizando con equipo</h2>
+            
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-500 sync-animation" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </div>
+                
+                <p class="mb-4">Sincronizando con Analizador Químico XL-200</p>
+                <p class="text-sm text-gray-600 mb-4">Por favor, espere mientras se importan los resultados...</p>
+                
+                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                    <div class="bg-blue-600 h-2 rounded-full" style="width: 65%"></div>
+                </div>
+                <p class="text-sm text-gray-600">3 de 5 resultados importados</p>
+            </div>
+            
+            <div class="flex justify-center">
+                <button id="cancelSync" class="px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white rounded">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para añadir parámetro -->
+    <div id="addParameterModal" class="welcome-modal hidden">
+        <div class="welcome-content">
+            <span class="close-welcome" id="closeAddParameter">&times;</span>
+            <h2 class="text-xl font-bold mb-4 text-blue-800">Añadir Parámetro de Seguimiento</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del parámetro:</label>
+                    <input type="text" class="w-full p-2 border rounded" placeholder="Ej: Hemoglobina">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Categoría:</label>
+                    <select class="w-full p-2 border rounded">
+                        <option>Renal</option>
+                        <option>Hepático</option>
+                        <option>Hematológico</option>
+                        <option>Electrolitos</option>
+                        <option>Metabólico</option>
+                        <option>Otro</option>
+                    </select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Unidades:</label>
+                        <input type="text" class="w-full p-2 border rounded" placeholder="Ej: mg/dL">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de valor:</label>
+                        <select class="w-full p-2 border rounded">
+                            <option>Numérico</option>
+                            <option>Texto</option>
+                            <option>Positivo/Negativo</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Rango de referencia:</label>
+                    <div class="flex space-x-2">
+                        <input type="text" class="w-1/2 p-2 border rounded" placeholder="Mínimo">
+                        <input type="text" class="w-1/2 p-2 border rounded" placeholder="Máximo">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Color en gráficas:</label>
+                    <div class="flex space-x-2">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full cursor-pointer"></div>
+                        <div class="w-8 h-8 bg-green-500 rounded-full cursor-pointer"></div>
+                        <div class="w-8 h-8 bg-red-500 rounded-full cursor-pointer"></div>
+                        <div class="w-8 h-8 bg-yellow-500 rounded-full cursor-pointer"></div>
+                        <div class="w-8 h-8 bg-purple-500 rounded-full cursor-pointer"></div>
+                        <div class="w-8 h-8 bg-pink-500 rounded-full cursor-pointer"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Notas adicionales:</label>
+                    <textarea class="w-full p-2 border rounded" rows="2" placeholder="Información adicional sobre este parámetro"></textarea>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <button id="cancelAddParameter" class="px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white rounded mr-2">Cancelar</button>
+                <button id="saveAddParameter" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para mostrar la fecha y hora actuales
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit' };
+            
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-MX', dateOptions);
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-MX', timeOptions);
+        }
+        
+        // Actualizar fecha y hora al cargar y cada minuto
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+        
+        // Cambio de pestañas
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Desactivar todas las pestañas
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Activar la pestaña seleccionada
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Configuración de gráficas
+        function setupCharts() {
+            // Gráfica de tendencia de creatinina
+            const creatininaCtx = document.getElementById('creatininaChart').getContext('2d');
+            new Chart(creatininaCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Creatinina',
+                        data: [1.1, 1.2, 1.2, 1.3, 1.4, 1.4],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            min: 0.5,
+                            max: 2.0
+                        },
+                        x: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica de tendencia de urea
+            const ureaCtx = document.getElementById('ureaChart').getContext('2d');
+            new Chart(ureaCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Urea',
+                        data: [35, 38, 40, 42, 45, 45],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            min: 10,
+                            max: 60
+                        },
+                        x: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica de tendencia de proteína en orina
+            const proteinaCtx = document.getElementById('proteinaChart').getContext('2d');
+            new Chart(proteinaCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Proteína',
+                        data: [0, 1, 1, 0, 0, 0],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        stepped: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    return value === 0 ? 'Negativo' : 'Positivo';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            min: -0.5,
+                            max: 1.5,
+                            ticks: {
+                                callback: function(value) {
+                                    return value === 0 ? 'Negativo' : 'Positivo';
+                                }
+                            }
+                        },
+                        x: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica de tendencia de sodio
+            const sodioCtx = document.getElementById('sodioChart').getContext('2d');
+            new Chart(sodioCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Sodio',
+                        data: [139, 140, 138, 140, 138, 138],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            min: 130,
+                            max: 150
+                        },
+                        x: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica de tendencia de potasio
+            const potasioCtx = document.getElementById('potasioChart').getContext('2d');
+            new Chart(potasioCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Potasio',
+                        data: [4.1, 4.0, 4.2, 4.0, 4.2, 4.2],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            display: false,
+                            min: 3.0,
+                            max: 5.5
+                        },
+                        x: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica de tendencias general
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Creatinina',
+                        data: [1.1, 1.2, 1.2, 1.3, 1.4, 1.4],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'transparent',
+                        tension: 0.4,
+                        borderWidth: 2,
+                        yAxisID: 'y'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Creatinina (mg/dL)'
+                            },
+                            min: 0.5,
+                            max: 2.0,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica de comparación para el modal de estudio completo
+            if (document.getElementById('comparisonChart')) {
+                const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+                new Chart(comparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Creatinina', 'Urea', 'Sodio', 'Potasio'],
+                        datasets: [
+                            {
+                                label: 'Enero 2023',
+                                data: [1.1, 35, 139, 4.1],
+                                backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                                borderColor: 'rgba(59, 130, 246, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Mayo 2023',
+                                data: [1.4, 45, 138, 4.2],
+                                backgroundColor: 'rgba(239, 68, 68, 0.5)',
+                                borderColor: 'rgba(239, 68, 68, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Configurar área de carga de archivos
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            
+            if (uploadArea && fileInput) {
+                // Eventos de arrastrar y soltar
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    uploadArea.addEventListener(eventName, preventDefaults, false);
+                });
+                
+                function preventDefaults(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    uploadArea.addEventListener(eventName, highlight, false);
+                });
+                
+                ['dragleave', 'drop'].forEach(eventName => {
+                    uploadArea.addEventListener(eventName, unhighlight, false);
+                });
+                
+                function highlight() {
+                    uploadArea.classList.add('dragover');
+                }
+                
+                function unhighlight() {
+                    uploadArea.classList.remove('dragover');
+                }
+                
+                // Manejar archivos soltados
+                uploadArea.addEventListener('drop', handleDrop, false);
+                
+                function handleDrop(e) {
+                    const dt = e.dataTransfer;
+                    const files = dt.files;
+                    
+                    if (files.length > 0) {
+                        fileInput.files = files;
+                        handleFiles(files);
+                    }
+                }
+                
+                // Manejar archivos seleccionados
+                fileInput.addEventListener('change', function() {
+                    handleFiles(this.files);
+                });
+                
+                function handleFiles(files) {
+                    // Simulación de carga
+                    document.getElementById('uploadProgress').classList.remove('hidden');
+                    
+                    // En un caso real, aquí se enviarían los archivos al servidor
+                    console.log('Archivos seleccionados:', files);
+                }
+            }
+        }
+        
+        // Configurar eventos de modales
+        function setupModals() {
+            // Modal para ver estudio completo
+            const viewStudyButtons = document.querySelectorAll('.text-blue-600.hover\\:text-blue-800');
+            const viewStudyModal = document.getElementById('viewStudyModal');
+            const closeViewStudy = document.getElementById('closeViewStudy');
+            
+            if (viewStudyButtons.length && viewStudyModal && closeViewStudy) {
+                viewStudyButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        viewStudyModal.classList.remove('hidden');
+                    });
+                });
+                
+                closeViewStudy.addEventListener('click', () => {
+                    viewStudyModal.classList.add('hidden');
+                });
+            }
+            
+            // Modal para sincronización en progreso
+            const syncButtons = document.querySelectorAll('.bg-blue-600.hover\\:bg-blue-700');
+            const syncProgressModal = document.getElementById('syncProgressModal');
+            const cancelSync = document.getElementById('cancelSync');
+            
+            if (syncButtons.length && syncProgressModal && cancelSync) {
+                syncButtons.forEach(button => {
+                    if (button.textContent.trim() === 'Sincronizar ahora') {
+                        button.addEventListener('click', () => {
+                            syncProgressModal.classList.remove('hidden');
+                        });
+                    }
+                });
+                
+                cancelSync.addEventListener('click', () => {
+                    syncProgressModal.classList.add('hidden');
+                });
+            }
+            
+            // Modal para añadir parámetro
+            const addParameterCard = document.querySelector('.bg-gray-50.rounded-lg.border.border-dashed');
+            const addParameterModal = document.getElementById('addParameterModal');
+            const closeAddParameter = document.getElementById('closeAddParameter');
+            const cancelAddParameter = document.getElementById('cancelAddParameter');
+            
+            if (addParameterCard && addParameterModal && closeAddParameter && cancelAddParameter) {
+                addParameterCard.addEventListener('click', () => {
+                    addParameterModal.classList.remove('hidden');
+                });
+                
+                closeAddParameter.addEventListener('click', () => {
+                    addParameterModal.classList.add('hidden');
+                });
+                
+                cancelAddParameter.addEventListener('click', () => {
+                    addParameterModal.classList.add('hidden');
+                });
+                
+                document.getElementById('saveAddParameter').addEventListener('click', () => {
+                    addParameterModal.classList.add('hidden');
+                    // Aquí se implementaría la lógica para guardar el nuevo parámetro
+                });
+            }
+        }
+        
+        // Inicializar todo cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            setupCharts();
+            setupFileUpload();
+            setupModals();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999688e563c86f64',t:'MTc2MjI4NDcxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Urgencias Médicas - Farma Compara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+        }
+        
+        .counter-digit {
+            position: relative;
+            width: 60px;
+            height: 90px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), inset 0 -4px 4px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin: 0 2px;
+        }
+        
+        .counter-digit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .counter-digit::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .counter-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .counter-separator {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 2px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pulse-circle {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(239, 68, 68, 0.7);
+            transform: scale(0);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .heartbeat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab:hover {
+            color: #3b82f6;
+        }
+        
+        .tab.active {
+            color: #3b82f6;
+            border-bottom: 2px solid #3b82f6;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .pharmacy-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .pharmacy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .pharmacy-card.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        
+        .medicine-item {
+            transition: all 0.3s ease;
+        }
+        
+        .medicine-item:hover {
+            background-color: #f9fafb;
+        }
+        
+        .price-tag {
+            position: relative;
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #ef4444;
+            color: white;
+            font-weight: 600;
+            border-radius: 4px;
+        }
+        
+        .price-tag::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -4px;
+            margin-top: -4px;
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .best-price {
+            background-color: #10b981;
+        }
+        
+        .best-price::after {
+            border-left-color: #10b981;
+        }
+        
+        .savings-animation {
+            animation: pop 0.5s ease-out;
+        }
+        
+        @keyframes pop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .floating-savings {
+            position: absolute;
+            animation: float-up 2s forwards;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+        }
+        
+        .pharmacy-logo {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .medicine-search {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0 0 4px 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .search-result-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .search-result-item:hover {
+            background-color: #f3f4f6;
+        }
+        
+        .prescription-item {
+            transition: all 0.3s ease;
+        }
+        
+        .prescription-item:hover {
+            background-color: #f9fafb;
+        }
+        
+        .prescription-item .remove-btn {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .prescription-item:hover .remove-btn {
+            opacity: 1;
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-in-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-700 to-blue-500 p-6 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Sistema de Urgencias Médicas</h1>
+                        <p class="text-blue-100">Plataforma Integral de Salud</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold" id="currentDate">15/06/2023</p>
+                        <p class="text-sm text-blue-100" id="currentTime">10:30 AM</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pestañas de navegación -->
+            <div class="flex border-b overflow-x-auto">
+                <div class="tab px-4 py-2" data-tab="dashboard">Panel Principal</div>
+                <div class="tab px-4 py-2" data-tab="handover">Entrega al Hospital</div>
+                <div class="tab px-4 py-2" data-tab="lives-saved">
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        Vidas Salvadas
+                    </div>
+                </div>
+                <div class="tab active px-4 py-2" data-tab="farma-compara">
+                    <div class="flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                        </svg>
+                        Farma Compara
+                        <span class="ml-2 bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full">Nuevo</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contenido de las pestañas -->
+            <div class="p-6">
+                <!-- Farma Compara -->
+                <div id="farma-compara" class="tab-content active">
+                    <div class="mb-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-blue-800 mb-1">Farma Compara</h3>
+                                <p class="text-sm text-gray-600">Compara precios de medicamentos entre las principales farmacias de México</p>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2 mt-2 md:mt-0">
+                                <button class="bg-blue-600 text-white px-3 py-1 rounded text-sm flex items-center" id="saveRecipeBtn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                    </svg>
+                                    Guardar Receta
+                                </button>
+                                
+                                <button class="bg-green-600 text-white px-3 py-1 rounded text-sm flex items-center" id="shareRecipeBtn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                                    </svg>
+                                    Compartir
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Estadísticas de ahorro -->
+                        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg shadow-lg p-6 mb-6 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-full h-full opacity-10">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-64 h-64 text-white absolute -right-16 -bottom-16">
+                                    <path d="M10.464 8.746c.227-.18.497-.311.786-.394v2.795a2.252 2.252 0 01-.786-.393c-.394-.313-.546-.681-.546-1.004 0-.323.152-.691.546-1.004zM12.75 15.662v-2.824c.347.085.664.228.921.421.427.32.579.686.579.991 0 .305-.152.671-.579.991a2.534 2.534 0 01-.921.42z" />
+                                    <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v.816a3.836 3.836 0 00-1.72.756c-.712.566-1.112 1.35-1.112 2.178 0 .829.4 1.612 1.113 2.178.502.4 1.102.647 1.719.756v2.978a2.536 2.536 0 01-.921-.421l-.879-.66a.75.75 0 00-.9 1.2l.879.66c.533.4 1.169.645 1.821.75V18a.75.75 0 001.5 0v-.81a4.124 4.124 0 001.821-.749c.745-.559 1.179-1.344 1.179-2.191 0-.847-.434-1.632-1.179-2.191a4.122 4.122 0 00-1.821-.75V8.354c.29.082.559.213.786.393l.415.33a.75.75 0 00.933-1.175l-.415-.33a3.836 3.836 0 00-1.719-.755V6z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            
+                            <div class="relative z-10">
+                                <div class="flex flex-col md:flex-row justify-between">
+                                    <div>
+                                        <h4 class="text-white text-xl font-bold mb-2">Ahorro Total con Farma Compara</h4>
+                                        <p class="text-blue-100 text-sm mb-4">Comparamos precios para que ahorres en tus medicamentos</p>
+                                    </div>
+                                    
+                                    <div class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm mt-4 md:mt-0">
+                                        <div class="text-center">
+                                            <p class="text-white text-sm">Ahorro promedio por receta</p>
+                                            <p class="text-white text-3xl font-bold">32%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                    <div class="bg-white bg-opacity-20 rounded-lg p-3 backdrop-blur-sm">
+                                        <div class="flex items-center">
+                                            <div class="bg-white bg-opacity-30 rounded-full p-2 mr-3">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <p class="text-white text-sm">Ahorro Total</p>
+                                                <p class="text-white text-xl font-bold">$1,245,678</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-white bg-opacity-20 rounded-lg p-3 backdrop-blur-sm">
+                                        <div class="flex items-center">
+                                            <div class="bg-white bg-opacity-30 rounded-full p-2 mr-3">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <p class="text-white text-sm">Recetas Comparadas</p>
+                                                <p class="text-white text-xl font-bold">45,678</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-white bg-opacity-20 rounded-lg p-3 backdrop-blur-sm">
+                                        <div class="flex items-center">
+                                            <div class="bg-white bg-opacity-30 rounded-full p-2 mr-3">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <p class="text-white text-sm">Ahorro Máximo</p>
+                                                <p class="text-white text-xl font-bold">68%</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Receta y Comparador -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Columna 1: Receta -->
+                            <div class="lg:col-span-1">
+                                <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                                    <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        Mi Receta
+                                    </h4>
+                                    
+                                    <!-- Formulario para agregar medicamentos -->
+                                    <div class="mb-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Medicamento</label>
+                                        <div class="medicine-search relative">
+                                            <input type="text" class="w-full p-2 border rounded-md" placeholder="Buscar medicamento..." id="medicineSearch">
+                                            <div class="search-results hidden" id="searchResults">
+                                                <!-- Los resultados de búsqueda se generarán dinámicamente -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Dosis</label>
+                                            <input type="text" class="w-full p-2 border rounded-md" placeholder="Ej: 500mg" id="medicineDose">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+                                            <input type="number" class="w-full p-2 border rounded-md" placeholder="Ej: 30" id="medicineQuantity" min="1" value="1">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex justify-end mb-6">
+                                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm flex items-center" id="addMedicineBtn">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                            </svg>
+                                            Agregar Medicamento
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Lista de medicamentos en la receta -->
+                                    <div class="border-t pt-4">
+                                        <h5 class="text-sm font-medium text-gray-700 mb-3">Medicamentos en la Receta</h5>
+                                        
+                                        <div class="space-y-3" id="prescriptionList">
+                                            <!-- Los medicamentos se generarán dinámicamente -->
+                                            <div class="prescription-item bg-gray-50 p-3 rounded-md flex justify-between items-center">
+                                                <div>
+                                                    <p class="font-medium text-gray-800">Paracetamol</p>
+                                                    <p class="text-xs text-gray-500">500mg - 20 tabletas</p>
+                                                </div>
+                                                <button class="text-red-500 hover:text-red-700 remove-btn">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="prescription-item bg-gray-50 p-3 rounded-md flex justify-between items-center">
+                                                <div>
+                                                    <p class="font-medium text-gray-800">Amoxicilina</p>
+                                                    <p class="text-xs text-gray-500">500mg - 15 cápsulas</p>
+                                                </div>
+                                                <button class="text-red-500 hover:text-red-700 remove-btn">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="prescription-item bg-gray-50 p-3 rounded-md flex justify-between items-center">
+                                                <div>
+                                                    <p class="font-medium text-gray-800">Loratadina</p>
+                                                    <p class="text-xs text-gray-500">10mg - 10 tabletas</p>
+                                                </div>
+                                                <button class="text-red-500 hover:text-red-700 remove-btn">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-4 pt-4 border-t">
+                                            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm flex items-center justify-center" id="compareBtn">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                                                </svg>
+                                                Comparar Precios
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Historial de recetas -->
+                                <div class="bg-white rounded-lg border shadow-sm p-4">
+                                    <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        Historial de Recetas
+                                    </h4>
+                                    
+                                    <div class="space-y-3">
+                                        <div class="bg-gray-50 p-3 rounded-md hover:bg-gray-100 cursor-pointer">
+                                            <div class="flex justify-between items-center">
+                                                <p class="font-medium text-gray-800">Receta #1254</p>
+                                                <span class="text-xs text-gray-500">10/06/2023</span>
+                                            </div>
+                                            <p class="text-xs text-gray-500">3 medicamentos - Ahorro: $156.50</p>
+                                        </div>
+                                        
+                                        <div class="bg-gray-50 p-3 rounded-md hover:bg-gray-100 cursor-pointer">
+                                            <div class="flex justify-between items-center">
+                                                <p class="font-medium text-gray-800">Receta #1253</p>
+                                                <span class="text-xs text-gray-500">05/06/2023</span>
+                                            </div>
+                                            <p class="text-xs text-gray-500">2 medicamentos - Ahorro: $87.20</p>
+                                        </div>
+                                        
+                                        <div class="bg-gray-50 p-3 rounded-md hover:bg-gray-100 cursor-pointer">
+                                            <div class="flex justify-between items-center">
+                                                <p class="font-medium text-gray-800">Receta #1252</p>
+                                                <span class="text-xs text-gray-500">28/05/2023</span>
+                                            </div>
+                                            <p class="text-xs text-gray-500">5 medicamentos - Ahorro: $243.75</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-4 text-center">
+                                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            Ver historial completo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Columna 2-3: Resultados de comparación -->
+                            <div class="lg:col-span-2">
+                                <div class="bg-white rounded-lg border shadow-sm p-4 mb-6">
+                                    <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                                        </svg>
+                                        Comparación de Precios
+                                    </h4>
+                                    
+                                    <!-- Farmacias -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                        <div class="pharmacy-card bg-white p-4 rounded-lg border shadow-sm" data-pharmacy="similares">
+                                            <div class="flex items-center mb-3">
+                                                <div class="pharmacy-logo bg-yellow-100">
+                                                    <span class="text-2xl">💊</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacias Similares</h5>
+                                                    <p class="text-xs text-gray-500">El mismo, pero más barato</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <div class="price-tag">$245.50</div>
+                                                <div class="text-sm font-medium text-green-600">Ahorro: $132.00</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="pharmacy-card bg-white p-4 rounded-lg border shadow-sm selected" data-pharmacy="ahorro">
+                                            <div class="flex items-center mb-3">
+                                                <div class="pharmacy-logo bg-green-100">
+                                                    <span class="text-2xl">💰</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacia del Ahorro</h5>
+                                                    <p class="text-xs text-gray-500">¡La de los monederos!</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <div class="price-tag best-price">$235.80</div>
+                                                <div class="text-sm font-medium text-green-600">Ahorro: $141.70</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="pharmacy-card bg-white p-4 rounded-lg border shadow-sm" data-pharmacy="guadalajara">
+                                            <div class="flex items-center mb-3">
+                                                <div class="pharmacy-logo bg-red-100">
+                                                    <span class="text-2xl">🏥</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacia Guadalajara</h5>
+                                                    <p class="text-xs text-gray-500">Siempre cerca de ti</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <div class="price-tag">$267.30</div>
+                                                <div class="text-sm font-medium text-green-600">Ahorro: $110.20</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="pharmacy-card bg-white p-4 rounded-lg border shadow-sm" data-pharmacy="sanpablo">
+                                            <div class="flex items-center mb-3">
+                                                <div class="pharmacy-logo bg-blue-100">
+                                                    <span class="text-2xl">🔬</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacia San Pablo</h5>
+                                                    <p class="text-xs text-gray-500">Especialistas en salud</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center">
+                                                <div class="price-tag">$377.50</div>
+                                                <div class="text-sm font-medium text-green-600">Ahorro: $0.00</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Detalles de la comparación -->
+                                    <div class="mb-6">
+                                        <h5 class="text-sm font-medium text-gray-700 mb-3">Detalles por Medicamento</h5>
+                                        
+                                        <div class="overflow-x-auto">
+                                            <table class="min-w-full divide-y divide-gray-200">
+                                                <thead class="bg-gray-50">
+                                                    <tr>
+                                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Medicamento</th>
+                                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Similares</th>
+                                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Del Ahorro</th>
+                                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Guadalajara</th>
+                                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">San Pablo</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="bg-white divide-y divide-gray-200">
+                                                    <tr>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div>
+                                                                <div class="text-sm font-medium text-gray-900">Paracetamol</div>
+                                                                <div class="text-xs text-gray-500">500mg - 20 tabletas</div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$45.50</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900 font-medium text-green-600">$42.80</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$48.30</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$65.50</div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div>
+                                                                <div class="text-sm font-medium text-gray-900">Amoxicilina</div>
+                                                                <div class="text-xs text-gray-500">500mg - 15 cápsulas</div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$120.00</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900 font-medium text-green-600">$115.00</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$129.00</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$152.00</div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div>
+                                                                <div class="text-sm font-medium text-gray-900">Loratadina</div>
+                                                                <div class="text-xs text-gray-500">10mg - 10 tabletas</div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$80.00</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900 font-medium text-green-600">$78.00</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$90.00</div>
+                                                        </td>
+                                                        <td class="px-6 py-4 whitespace-nowrap">
+                                                            <div class="text-sm text-gray-900">$160.00</div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                <tfoot class="bg-gray-50">
+                                                    <tr>
+                                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Total</td>
+                                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">$245.50</td>
+                                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-600">$235.80</td>
+                                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">$267.30</td>
+                                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">$377.50</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Resumen de ahorro -->
+                                    <div class="bg-blue-50 rounded-lg p-4 border border-blue-100">
+                                        <div class="flex flex-col md:flex-row justify-between items-center">
+                                            <div class="mb-4 md:mb-0">
+                                                <h5 class="font-medium text-blue-800 mb-1">Farmacia del Ahorro es tu mejor opción</h5>
+                                                <p class="text-sm text-blue-600">Ahorras $141.70 (37.5%) comparado con el precio más alto</p>
+                                            </div>
+                                            
+                                            <div class="flex space-x-2">
+                                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm flex items-center" id="viewMapBtn">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    </svg>
+                                                    Ver en Mapa
+                                                </button>
+                                                
+                                                <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm flex items-center" id="confirmSelectionBtn">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                    Confirmar Selección
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Mapa de farmacias -->
+                                <div class="bg-white rounded-lg border shadow-sm p-4 mb-6 hidden" id="pharmacyMap">
+                                    <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                        Farmacias Cercanas
+                                    </h4>
+                                    
+                                    <div class="bg-gray-100 rounded-lg h-64 relative mb-4">
+                                        <!-- Mapa simplificado -->
+                                        <div class="absolute inset-0 p-4">
+                                            <div class="h-full w-full bg-white rounded border relative">
+                                                <!-- Puntos en el mapa -->
+                                                <div class="absolute top-1/4 left-1/4 w-4 h-4 bg-green-500 rounded-full"></div>
+                                                <div class="absolute top-1/3 right-1/3 w-4 h-4 bg-red-500 rounded-full"></div>
+                                                <div class="absolute bottom-1/4 left-1/3 w-4 h-4 bg-yellow-500 rounded-full"></div>
+                                                <div class="absolute bottom-1/3 right-1/4 w-4 h-4 bg-blue-500 rounded-full"></div>
+                                                
+                                                <!-- Ubicación actual -->
+                                                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                                    <div class="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center">
+                                                        <div class="w-2 h-2 bg-white rounded-full"></div>
+                                                    </div>
+                                                    <div class="absolute top-0 left-0 w-6 h-6 bg-blue-400 rounded-full animate-ping opacity-75"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="bg-white p-3 rounded-lg border">
+                                            <div class="flex items-center">
+                                                <div class="bg-green-100 p-2 rounded-full mr-3">
+                                                    <span class="text-xl">💰</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacia del Ahorro</h5>
+                                                    <p class="text-xs text-gray-500">Av. Universidad 1200</p>
+                                                    <p class="text-xs text-gray-500">A 0.8 km - 10 min caminando</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="bg-white p-3 rounded-lg border">
+                                            <div class="flex items-center">
+                                                <div class="bg-yellow-100 p-2 rounded-full mr-3">
+                                                    <span class="text-xl">💊</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacias Similares</h5>
+                                                    <p class="text-xs text-gray-500">Av. Revolución 1500</p>
+                                                    <p class="text-xs text-gray-500">A 1.2 km - 15 min caminando</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="bg-white p-3 rounded-lg border">
+                                            <div class="flex items-center">
+                                                <div class="bg-red-100 p-2 rounded-full mr-3">
+                                                    <span class="text-xl">🏥</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacia Guadalajara</h5>
+                                                    <p class="text-xs text-gray-500">Av. Insurgentes 2500</p>
+                                                    <p class="text-xs text-gray-500">A 1.5 km - 20 min caminando</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="bg-white p-3 rounded-lg border">
+                                            <div class="flex items-center">
+                                                <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                                    <span class="text-xl">🔬</span>
+                                                </div>
+                                                <div>
+                                                    <h5 class="font-medium text-gray-800">Farmacia San Pablo</h5>
+                                                    <p class="text-xs text-gray-500">Av. Chapultepec 800</p>
+                                                    <p class="text-xs text-gray-500">A 2.3 km - 8 min en auto</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Confirmación de selección -->
+                                <div class="bg-white rounded-lg border shadow-sm p-4 hidden" id="confirmationSection">
+                                    <div class="text-center py-6">
+                                        <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        
+                                        <h4 class="text-xl font-bold text-gray-800 mb-2">¡Excelente elección!</h4>
+                                        <p class="text-gray-600 mb-6">Has seleccionado la mejor opción y ahorrado:</p>
+                                        
+                                        <div class="savings-animation bg-green-50 inline-block px-6 py-3 rounded-lg border border-green-200 mb-6">
+                                            <p class="text-3xl font-bold text-green-600">$141.70</p>
+                                            <p class="text-sm text-green-700">37.5% de ahorro</p>
+                                        </div>
+                                        
+                                        <div class="flex flex-col md:flex-row justify-center space-y-2 md:space-y-0 md:space-x-4">
+                                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                Cómo llegar
+                                            </button>
+                                            
+                                            <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                                                </svg>
+                                                Compartir ahorro
+                                            </button>
+                                            
+                                            <button class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded text-sm flex items-center justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                                </svg>
+                                                Nueva comparación
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Estadísticas y consejos -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Estadísticas de ahorro -->
+                            <div class="bg-white rounded-lg border shadow-sm p-4">
+                                <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                    </svg>
+                                    Estadísticas de Ahorro
+                                </h4>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm font-medium text-gray-700">Farmacia del Ahorro</span>
+                                            <span class="text-xs font-medium text-green-600">37.5%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-bar-fill bg-green-500" style="width: 37.5%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm font-medium text-gray-700">Farmacias Similares</span>
+                                            <span class="text-xs font-medium text-green-600">35.0%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-bar-fill bg-yellow-500" style="width: 35.0%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm font-medium text-gray-700">Farmacia Guadalajara</span>
+                                            <span class="text-xs font-medium text-green-600">29.2%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-bar-fill bg-red-500" style="width: 29.2%"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm font-medium text-gray-700">Farmacia San Pablo</span>
+                                            <span class="text-xs font-medium text-green-600">0.0%</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-bar-fill bg-blue-500" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 pt-4 border-t">
+                                    <p class="text-sm text-gray-600">Ahorro promedio en los últimos 30 días</p>
+                                    <p class="text-2xl font-bold text-blue-600">32.4%</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Consejos de ahorro -->
+                            <div class="bg-white rounded-lg border shadow-sm p-4 lg:col-span-2">
+                                <h4 class="font-medium text-gray-800 mb-4 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                    </svg>
+                                    Consejos para Ahorrar
+                                </h4>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                                        <h5 class="font-medium text-blue-800 mb-2 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Medicamentos Genéricos
+                                        </h5>
+                                        <p class="text-sm text-blue-700">Los medicamentos genéricos tienen el mismo principio activo y son hasta 80% más económicos que los de marca.</p>
+                                    </div>
+                                    
+                                    <div class="bg-green-50 p-3 rounded-lg border border-green-100">
+                                        <h5 class="font-medium text-green-800 mb-2 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Programas de Lealtad
+                                        </h5>
+                                        <p class="text-sm text-green-700">Aprovecha los programas de lealtad y monederos electrónicos para obtener descuentos adicionales en tus compras.</p>
+                                    </div>
+                                    
+                                    <div class="bg-yellow-50 p-3 rounded-lg border border-yellow-100">
+                                        <h5 class="font-medium text-yellow-800 mb-2 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Días de Promoción
+                                        </h5>
+                                        <p class="text-sm text-yellow-700">Muchas farmacias tienen días específicos con descuentos especiales. Planifica tus compras para aprovecharlos.</p>
+                                    </div>
+                                    
+                                    <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                                        <h5 class="font-medium text-purple-800 mb-2 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                                            </svg>
+                                            Recetas Completas
+                                        </h5>
+                                        <p class="text-sm text-purple-700">Compra el tratamiento completo para evitar complicaciones y gastos adicionales por recaídas o complicaciones.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 pt-4 border-t">
+                                    <p class="text-sm text-gray-600 mb-2">¿Sabías que?</p>
+                                    <p class="text-sm text-gray-700">Los usuarios de Farma Compara ahorran en promedio más de $2,500 pesos al año en sus medicamentos. ¡Comparte esta herramienta con tus amigos y familiares!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Actualizar fecha y hora
+            function updateDateTime() {
+                const now = new Date();
+                const dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                const timeOptions = { hour: '2-digit', minute: '2-digit' };
+                
+                document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', dateOptions);
+                document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-ES', timeOptions);
+            }
+            
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            
+            // Cambio de pestañas
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Desactivar todas las pestañas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Activar la pestaña seleccionada
+                    this.classList.add('active');
+                    
+                    // Mostrar el contenido correspondiente
+                    const tabContents = document.querySelectorAll('.tab-content');
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Base de datos de medicamentos (simulada)
+            const medicineDatabase = [
+                { name: "Paracetamol", doses: ["500mg", "650mg", "1g"] },
+                { name: "Ibuprofeno", doses: ["200mg", "400mg", "600mg", "800mg"] },
+                { name: "Amoxicilina", doses: ["250mg", "500mg", "875mg"] },
+                { name: "Loratadina", doses: ["10mg"] },
+                { name: "Omeprazol", doses: ["20mg", "40mg"] },
+                { name: "Metformina", doses: ["500mg", "850mg", "1000mg"] },
+                { name: "Atorvastatina", doses: ["10mg", "20mg", "40mg", "80mg"] },
+                { name: "Losartán", doses: ["25mg", "50mg", "100mg"] },
+                { name: "Diclofenaco", doses: ["50mg", "75mg", "100mg"] },
+                { name: "Cetirizina", doses: ["10mg"] }
+            ];
+            
+            // Búsqueda de medicamentos
+            const medicineSearch = document.getElementById('medicineSearch');
+            const searchResults = document.getElementById('searchResults');
+            
+            medicineSearch.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                
+                if (query.length < 2) {
+                    searchResults.classList.add('hidden');
+                    return;
+                }
+                
+                // Filtrar medicamentos
+                const filteredMedicines = medicineDatabase.filter(medicine => 
+                    medicine.name.toLowerCase().includes(query)
+                );
+                
+                // Mostrar resultados
+                searchResults.innerHTML = '';
+                
+                if (filteredMedicines.length > 0) {
+                    filteredMedicines.forEach(medicine => {
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'search-result-item';
+                        resultItem.textContent = medicine.name;
+                        resultItem.addEventListener('click', function() {
+                            medicineSearch.value = medicine.name;
+                            
+                            // Actualizar opciones de dosis
+                            const doseInput = document.getElementById('medicineDose');
+                            doseInput.value = medicine.doses[0];
+                            
+                            searchResults.classList.add('hidden');
+                        });
+                        
+                        searchResults.appendChild(resultItem);
+                    });
+                    
+                    searchResults.classList.remove('hidden');
+                } else {
+                    const noResults = document.createElement('div');
+                    noResults.className = 'search-result-item';
+                    noResults.textContent = 'No se encontraron resultados';
+                    searchResults.appendChild(noResults);
+                    searchResults.classList.remove('hidden');
+                }
+            });
+            
+            // Ocultar resultados al hacer clic fuera
+            document.addEventListener('click', function(event) {
+                if (!medicineSearch.contains(event.target) && !searchResults.contains(event.target)) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+            
+            // Agregar medicamento a la receta
+            const addMedicineBtn = document.getElementById('addMedicineBtn');
+            const prescriptionList = document.getElementById('prescriptionList');
+            
+            addMedicineBtn.addEventListener('click', function() {
+                const medicineName = medicineSearch.value.trim();
+                const medicineDose = document.getElementById('medicineDose').value.trim();
+                const medicineQuantity = document.getElementById('medicineQuantity').value;
+                
+                if (!medicineName || !medicineDose || !medicineQuantity) {
+                    alert('Por favor complete todos los campos del medicamento.');
+                    return;
+                }
+                
+                // Crear nuevo elemento de receta
+                const prescriptionItem = document.createElement('div');
+                prescriptionItem.className = 'prescription-item bg-gray-50 p-3 rounded-md flex justify-between items-center slide-in';
+                
+                prescriptionItem.innerHTML = `
+                    <div>
+                        <p class="font-medium text-gray-800">${medicineName}</p>
+                        <p class="text-xs text-gray-500">${medicineDose} - ${medicineQuantity} ${medicineQuantity == 1 ? 'unidad' : 'unidades'}</p>
+                    </div>
+                    <button class="text-red-500 hover:text-red-700 remove-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                `;
+                
+                // Agregar a la lista
+                prescriptionList.appendChild(prescriptionItem);
+                
+                // Limpiar campos
+                medicineSearch.value = '';
+                document.getElementById('medicineDose').value = '';
+                document.getElementById('medicineQuantity').value = '1';
+                
+                // Agregar evento para eliminar
+                const removeBtn = prescriptionItem.querySelector('.remove-btn');
+                removeBtn.addEventListener('click', function() {
+                    prescriptionItem.classList.add('shake');
+                    setTimeout(() => {
+                        prescriptionList.removeChild(prescriptionItem);
+                    }, 500);
+                });
+            });
+            
+            // Eliminar medicamentos existentes
+            const existingRemoveBtns = document.querySelectorAll('.remove-btn');
+            existingRemoveBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const item = this.closest('.prescription-item');
+                    item.classList.add('shake');
+                    setTimeout(() => {
+                        prescriptionList.removeChild(item);
+                    }, 500);
+                });
+            });
+            
+            // Selección de farmacia
+            const pharmacyCards = document.querySelectorAll('.pharmacy-card');
+            pharmacyCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Desactivar todas las tarjetas
+                    pharmacyCards.forEach(c => c.classList.remove('selected'));
+                    
+                    // Activar la tarjeta seleccionada
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Botón para comparar precios
+            const compareBtn = document.getElementById('compareBtn');
+            compareBtn.addEventListener('click', function() {
+                // Aquí iría la lógica para actualizar la comparación
+                // Por ahora solo mostramos una animación
+                
+                this.disabled = true;
+                this.innerHTML = `
+                    <svg class="animate-spin h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Comparando...
+                `;
+                
+                setTimeout(() => {
+                    this.disabled = false;
+                    this.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                        </svg>
+                        Comparar Precios
+                    `;
+                    
+                    // Animar las barras de progreso
+                    const progressBars = document.querySelectorAll('.progress-bar-fill');
+                    progressBars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                    
+                    alert('¡Comparación actualizada!');
+                }, 1500);
+            });
+            
+            // Ver mapa de farmacias
+            const viewMapBtn = document.getElementById('viewMapBtn');
+            const pharmacyMap = document.getElementById('pharmacyMap');
+            
+            viewMapBtn.addEventListener('click', function() {
+                pharmacyMap.classList.toggle('hidden');
+                
+                if (!pharmacyMap.classList.contains('hidden')) {
+                    pharmacyMap.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+            
+            // Confirmar selección
+            const confirmSelectionBtn = document.getElementById('confirmSelectionBtn');
+            const confirmationSection = document.getElementById('confirmationSection');
+            
+            confirmSelectionBtn.addEventListener('click', function() {
+                confirmationSection.classList.remove('hidden');
+                confirmationSection.scrollIntoView({ behavior: 'smooth' });
+                
+                // Crear efecto de confeti
+                createConfetti();
+                
+                // Crear animación de ahorro flotante
+                createFloatingSavings();
+            });
+            
+            // Crear confeti
+            function createConfetti() {
+                const colors = ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa'];
+                
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.top = '0';
+                    confetti.style.width = `${Math.random() * 10 + 5}px`;
+                    confetti.style.height = `${Math.random() * 10 + 5}px`;
+                    confetti.style.opacity = '1';
+                    confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // Eliminar después de la animación
+                    setTimeout(() => {
+                        document.body.removeChild(confetti);
+                    }, 5000);
+                }
+            }
+            
+            // Crear animación de ahorro flotante
+            function createFloatingSavings() {
+                const savings = document.createElement('div');
+                savings.className = 'floating-savings';
+                savings.style.left = `${Math.random() * 80 + 10}%`;
+                savings.style.top = `${Math.random() * 50 + 25}%`;
+                savings.innerHTML = `
+                    <div class="flex items-center bg-green-100 text-green-800 px-3 py-1 rounded-full shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        ¡Ahorraste $141.70!
+                    </div>
+                `;
+                
+                document.body.appendChild(savings);
+                
+                // Eliminar después de la animación
+                setTimeout(() => {
+                    document.body.removeChild(savings);
+                }, 3000);
+            }
+            
+            // Botones de guardar y compartir receta
+            document.getElementById('saveRecipeBtn').addEventListener('click', function() {
+                alert('Receta guardada en tu perfil');
+            });
+            
+            document.getElementById('shareRecipeBtn').addEventListener('click', function() {
+                alert('Opciones para compartir receta');
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9996a2744017f0a0',t:'MTc2MjI4NTc2Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

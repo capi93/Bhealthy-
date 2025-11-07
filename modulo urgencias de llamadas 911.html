@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Ambulancia - Control de Emergencias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            min-height: 100%;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        .ambulance-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .emergency-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .emergency-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .triage-red { 
+            border-left: 6px solid #dc2626; 
+            background: linear-gradient(135deg, #fef2f2, #ffffff);
+        }
+        .triage-orange { border-left: 6px solid #ea580c; }
+        .triage-yellow { border-left: 6px solid #ca8a04; }
+        .triage-green { border-left: 6px solid #16a34a; }
+        .triage-blue { border-left: 6px solid #2563eb; }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-dispatched { background: #fef3c7; color: #92400e; }
+        .status-en-route { background: #dbeafe; color: #1e40af; }
+        .status-on-scene { background: #fef2f2; color: #dc2626; }
+        .status-transporting { background: #f3e8ff; color: #7c3aed; }
+        .status-arrived { background: #dcfce7; color: #166534; }
+        .status-completed { background: #f1f5f9; color: #475569; }
+        
+        .triage-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .triage-1 { 
+            background: #dc2626; 
+            color: white; 
+            animation: pulse 2s infinite;
+        }
+        .triage-2 { background: #ea580c; color: white; }
+        .triage-3 { background: #ca8a04; color: white; }
+        .triage-4 { background: #16a34a; color: white; }
+        .triage-5 { background: #2563eb; color: white; }
+        
+        .module-tab {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            color: #6b7280;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .module-tab.active {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+        
+        .module-tab:hover:not(.active) {
+            border-color: #dc2626;
+            color: #dc2626;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .metric-card.active {
+            background: linear-gradient(135deg, #ea580c, #dc2626);
+        }
+        
+        .metric-card.warning {
+            background: linear-gradient(135deg, #ca8a04, #a16207);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #dc2626;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+        
+        .triage-scale {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+        
+        .triage-option {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .triage-option.selected {
+            border-color: #374151;
+            transform: scale(1.05);
+        }
+        
+        .triage-1-option { background: #dc2626; color: white; }
+        .triage-2-option { background: #ea580c; color: white; }
+        .triage-3-option { background: #ca8a04; color: white; }
+        .triage-4-option { background: #16a34a; color: white; }
+        .triage-5-option { background: #2563eb; color: white; }
+        
+        .medication-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .medication-item.administered {
+            background: #dcfce7;
+            border-color: #16a34a;
+        }
+        
+        .vital-signs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .vital-sign-input {
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .map-container {
+            width: 100%;
+            height: 300px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .map-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .marker-ambulance {
+            background: #dc2626;
+            animation: pulse 2s infinite;
+        }
+        
+        .marker-origin {
+            background: #ea580c;
+        }
+        
+        .marker-hospital {
+            background: #16a34a;
+        }
+        
+        .route-line {
+            position: absolute;
+            height: 3px;
+            background: linear-gradient(90deg, #dc2626, #ea580c);
+            border-radius: 2px;
+            opacity: 0.8;
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-left: 2px solid #e5e7eb;
+            padding-left: 16px;
+            margin-left: 8px;
+            position: relative;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e5e7eb;
+        }
+        
+        .timeline-item.completed::before {
+            background: #16a34a;
+        }
+        
+        .timeline-item.active::before {
+            background: #dc2626;
+            animation: pulse 2s infinite;
+        }
+        
+        .emergency-pulse {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            background: #dc2626;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .crew-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .medication-quick-add {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin: 16px 0;
+        }
+        
+        .medication-btn {
+            padding: 8px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .medication-btn:hover {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        .medication-btn.selected {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body>
+  <div class="min-h-full p-4"><!-- Header Principal -->
+   <div class="ambulance-card p-6 mb-6">
+    <div class="flex justify-between items-center">
+     <div>
+      <h1 class="text-3xl font-bold text-gray-800 mb-2">🚑 Sistema de Ambulancia</h1>
+      <div class="flex items-center space-x-4 text-sm text-gray-600"><span><strong>Servicio:</strong> <span id="serviceName">Servicio de Emergencias Médicas</span></span> <span><strong>Base:</strong> <span id="baseStation">Central de Ambulancias Norte</span></span> <span><strong>Emergencias:</strong> <span id="emergencyNumber">911</span></span>
+      </div>
+     </div>
+     <div class="text-right">
+      <div class="text-2xl font-bold text-gray-800" id="currentTime"></div>
+      <div class="text-sm text-gray-600">
+       Control de Emergencias
+      </div>
+     </div>
+    </div>
+   </div><!-- Métricas Principales -->
+   <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+    <div class="metric-card">
+     <div class="text-3xl font-bold mb-2" id="totalCalls">
+      0
+     </div>
+     <div class="text-sm opacity-90">
+      Total Llamadas
+     </div>
+    </div>
+    <div class="metric-card active">
+     <div class="text-3xl font-bold mb-2" id="activeCalls">
+      0
+     </div>
+     <div class="text-sm opacity-90">
+      🚨 Activas
+     </div>
+    </div>
+    <div class="metric-card">
+     <div class="text-3xl font-bold mb-2" id="ambulancesDeployed">
+      0
+     </div>
+     <div class="text-sm opacity-90">
+      🚑 Desplegadas
+     </div>
+    </div>
+    <div class="metric-card warning">
+     <div class="text-3xl font-bold mb-2" id="criticalCases">
+      0
+     </div>
+     <div class="text-sm opacity-90">
+      ⚠️ Críticos
+     </div>
+    </div>
+    <div class="metric-card">
+     <div class="text-3xl font-bold mb-2" id="avgResponseTime">
+      0
+     </div>
+     <div class="text-sm opacity-90">
+      Tiempo Resp. (min)
+     </div>
+    </div>
+   </div>
+   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"><!-- Panel Principal -->
+    <div class="lg:col-span-2 space-y-6"><!-- Controles y Navegación -->
+     <div class="ambulance-card p-6">
+      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+       <div class="flex space-x-2"><button id="callsTab" class="module-tab active">📞 Llamadas</button> <button id="triageTab" class="module-tab">🏥 Triage</button> <button id="trackingTab" class="module-tab">📍 Seguimiento</button>
+       </div>
+       <div id="moduleActions" class="flex space-x-2"><button id="newCallBtn" class="btn-primary flex items-center">
+         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+         </svg> 📞 Nueva Llamada </button>
+       </div>
+      </div><!-- Filtros -->
+      <div class="flex flex-wrap gap-2 mb-4"><button class="status-badge status-dispatched cursor-pointer" data-filter="dispatched">Despachadas</button> <button class="status-badge status-en-route cursor-pointer" data-filter="en-route">En Ruta</button> <button class="status-badge status-on-scene cursor-pointer" data-filter="on-scene">En Escena</button> <button class="status-badge status-transporting cursor-pointer" data-filter="transporting">Transportando</button> <button class="status-badge status-arrived cursor-pointer" data-filter="arrived">En Hospital</button>
+      </div>
+     </div><!-- Contenido Principal -->
+     <div class="ambulance-card p-6"><!-- Lista de Llamadas -->
+      <div id="callsContainer" class="space-y-4"><!-- Las llamadas se cargarán aquí dinámicamente -->
+      </div><!-- Panel de Triage -->
+      <div id="triageContainer" class="hidden">
+       <h3 class="text-xl font-semibold text-gray-800 mb-4">🏥 Sistema de Triage</h3>
+       <div id="triageContent"><!-- Contenido de triage se cargará aquí -->
+       </div>
+      </div><!-- Panel de Seguimiento -->
+      <div id="trackingContainer" class="hidden">
+       <h3 class="text-xl font-semibold text-gray-800 mb-4">📍 Seguimiento en Tiempo Real</h3>
+       <div id="trackingContent"><!-- Contenido de seguimiento se cargará aquí -->
+       </div>
+      </div>
+      <div id="emptyState" class="text-center py-12 hidden">
+       <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+       </svg>
+       <h3 class="text-lg font-medium text-gray-900 mb-2">No hay llamadas activas</h3>
+       <p class="text-gray-500 mb-4">Las llamadas de emergencia aparecerán aquí</p><button id="addFirstCallBtn" class="btn-primary">📞 Registrar Primera Llamada</button>
+      </div>
+     </div>
+    </div><!-- Panel Lateral -->
+    <div class="space-y-6"><!-- Mapa de Seguimiento -->
+     <div class="ambulance-card p-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">📍 Mapa de Operaciones</h3>
+      <div class="map-container" id="operationsMap">
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="text-center">
+         <div class="text-4xl mb-2">
+          🗺️
+         </div>
+         <p class="text-sm text-gray-600">Mapa de seguimiento</p>
+         <p class="text-xs text-gray-500">Ambulancias en tiempo real</p>
+        </div>
+       </div>
+      </div>
+      <div class="mt-4 space-y-2">
+       <div class="flex items-center justify-between text-sm">
+        <div class="flex items-center space-x-2">
+         <div class="w-3 h-3 bg-red-600 rounded-full"></div><span>Ambulancias Activas</span>
+        </div><span id="activeAmbulances">0</span>
+       </div>
+       <div class="flex items-center justify-between text-sm">
+        <div class="flex items-center space-x-2">
+         <div class="w-3 h-3 bg-green-600 rounded-full"></div><span>Hospitales</span>
+        </div><span>5</span>
+       </div>
+      </div>
+     </div><!-- Ambulancias Disponibles -->
+     <div class="ambulance-card p-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">🚑 Flota Disponible</h3>
+      <div id="ambulanceFleet" class="space-y-3">
+       <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg border border-green-200">
+        <div class="flex items-center space-x-3">
+         <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+         <div>
+          <p class="font-medium text-gray-800">AMB-001</p>
+          <p class="text-xs text-gray-600">Disponible</p>
+         </div>
+        </div>
+        <div class="text-right">
+         <p class="text-xs text-gray-500">Zona Norte</p>
+         <p class="text-xs text-green-600">Lista</p>
+        </div>
+       </div>
+       <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+        <div class="flex items-center space-x-3">
+         <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+         <div>
+          <p class="font-medium text-gray-800">AMB-002</p>
+          <p class="text-xs text-gray-600">En servicio</p>
+         </div>
+        </div>
+        <div class="text-right">
+         <p class="text-xs text-gray-500">Zona Centro</p>
+         <p class="text-xs text-red-600">Ocupada</p>
+        </div>
+       </div>
+       <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+        <div class="flex items-center space-x-3">
+         <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+         <div>
+          <p class="font-medium text-gray-800">AMB-003</p>
+          <p class="text-xs text-gray-600">Mantenimiento</p>
+         </div>
+        </div>
+        <div class="text-right">
+         <p class="text-xs text-gray-500">Base</p>
+         <p class="text-xs text-yellow-600">No disponible</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Estadísticas del Día -->
+     <div class="ambulance-card p-6">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">📊 Estadísticas del Día</h3>
+      <div class="space-y-4">
+       <div class="flex justify-between items-center"><span class="text-sm text-gray-600">Llamadas Atendidas</span> <span class="font-bold text-gray-800" id="dailyCalls">0</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-sm text-gray-600">Tiempo Promedio</span> <span class="font-bold text-gray-800" id="avgTime">0 min</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-sm text-gray-600">Casos Críticos</span> <span class="font-bold text-red-600" id="dailyCritical">0</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-sm text-gray-600">Medicamentos Usados</span> <span class="font-bold text-gray-800" id="medicationsUsed">0</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Modal para Nueva Llamada -->
+  <div id="callModal" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center p-4">
+   <div class="modal-content p-6">
+    <div class="flex justify-between items-center mb-6">
+     <h3 class="text-xl font-semibold text-red-800">📞 Nueva Llamada de Emergencia</h3><button id="closeCallModal" class="text-gray-400 hover:text-gray-600">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg></button>
+    </div>
+    <form id="callForm" class="space-y-6"><!-- Información del Paciente -->
+     <div class="border-b pb-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">👤 Información del Paciente</h4>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label> <input type="text" id="patientName" class="form-input" required>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Edad</label> <input type="number" id="patientAge" class="form-input" min="0" max="120" required>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Género</label> <select id="patientGender" class="form-input" required> <option value="">Seleccionar</option> <option value="masculino">Masculino</option> <option value="femenino">Femenino</option> <option value="otro">Otro</option> </select>
+       </div>
+      </div>
+     </div><!-- Ubicación -->
+     <div class="border-b pb-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">📍 Ubicación</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-2">Dirección</label> <input type="text" id="locationAddress" class="form-input" required>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Latitud</label> <input type="number" id="locationLat" class="form-input" step="0.000001" placeholder="19.432608">
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Longitud</label> <input type="number" id="locationLng" class="form-input" step="0.000001" placeholder="-99.133209">
+       </div>
+      </div>
+     </div><!-- Triage Inicial -->
+     <div class="border-b pb-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">🏥 Evaluación Inicial (Triage)</h4>
+      <div class="triage-scale">
+       <div class="triage-option triage-1-option" data-triage="1">
+        <div class="font-bold">
+         NIVEL 1
+        </div>
+        <div class="text-xs">
+         CRÍTICO
+        </div>
+        <div class="text-xs">
+         Inmediato
+        </div>
+       </div>
+       <div class="triage-option triage-2-option" data-triage="2">
+        <div class="font-bold">
+         NIVEL 2
+        </div>
+        <div class="text-xs">
+         URGENTE
+        </div>
+        <div class="text-xs">
+         15 min
+        </div>
+       </div>
+       <div class="triage-option triage-3-option" data-triage="3">
+        <div class="font-bold">
+         NIVEL 3
+        </div>
+        <div class="text-xs">
+         MENOS URGENTE
+        </div>
+        <div class="text-xs">
+         30 min
+        </div>
+       </div>
+       <div class="triage-option triage-4-option" data-triage="4">
+        <div class="font-bold">
+         NIVEL 4
+        </div>
+        <div class="text-xs">
+         NO URGENTE
+        </div>
+        <div class="text-xs">
+         60 min
+        </div>
+       </div>
+       <div class="triage-option triage-5-option" data-triage="5">
+        <div class="font-bold">
+         NIVEL 5
+        </div>
+        <div class="text-xs">
+         SIN URGENCIA
+        </div>
+        <div class="text-xs">
+         120 min
+        </div>
+       </div>
+      </div><input type="hidden" id="triageLevel" required>
+     </div><!-- Signos Vitales -->
+     <div class="border-b pb-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">💓 Signos Vitales</h4>
+      <div class="vital-signs-grid">
+       <div><label class="block text-xs font-medium text-gray-700 mb-1">Presión Arterial</label> <input type="text" id="bloodPressure" class="form-input vital-sign-input" placeholder="120/80">
+       </div>
+       <div><label class="block text-xs font-medium text-gray-700 mb-1">Pulso (lpm)</label> <input type="number" id="heartRate" class="form-input vital-sign-input" placeholder="80">
+       </div>
+       <div><label class="block text-xs font-medium text-gray-700 mb-1">Temperatura (°C)</label> <input type="number" id="temperature" class="form-input vital-sign-input" step="0.1" placeholder="36.5">
+       </div>
+       <div><label class="block text-xs font-medium text-gray-700 mb-1">Saturación O2 (%)</label> <input type="number" id="oxygenSat" class="form-input vital-sign-input" placeholder="98">
+       </div>
+       <div><label class="block text-xs font-medium text-gray-700 mb-1">Respiración (rpm)</label> <input type="number" id="respRate" class="form-input vital-sign-input" placeholder="16">
+       </div>
+       <div><label class="block text-xs font-medium text-gray-700 mb-1">Glucosa (mg/dL)</label> <input type="number" id="glucose" class="form-input vital-sign-input" placeholder="100">
+       </div>
+      </div>
+     </div><!-- Síntomas y Antecedentes -->
+     <div class="border-b pb-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">🩺 Información Médica</h4>
+      <div class="space-y-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Síntomas Principales</label> <textarea id="symptoms" class="form-input" rows="3" placeholder="Descripción detallada de los síntomas..." required></textarea>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Antecedentes Médicos</label> <textarea id="medicalHistory" class="form-input" rows="2" placeholder="Alergias, medicamentos, condiciones previas..."></textarea>
+       </div>
+      </div>
+     </div><!-- Asignación de Recursos -->
+     <div class="border-b pb-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">🚑 Asignación de Recursos</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Ambulancia</label> <select id="vehicleNumber" class="form-input" required> <option value="">Seleccionar ambulancia</option> <option value="AMB-001">AMB-001 (Disponible - Zona Norte)</option> <option value="AMB-003">AMB-003 (Disponible - Zona Sur)</option> <option value="AMB-005">AMB-005 (Disponible - Zona Este)</option> </select>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-2">Hospital de Destino</label> <select id="destinationHospital" class="form-input" required> <option value="">Seleccionar hospital</option> <option value="Hospital General Norte">Hospital General Norte</option> <option value="Hospital Central">Hospital Central</option> <option value="Hospital de Especialidades">Hospital de Especialidades</option> <option value="Hospital Pediátrico">Hospital Pediátrico</option> </select>
+       </div>
+      </div>
+      <div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-2">Tripulación</label> <input type="text" id="crewMembers" class="form-input" placeholder="Paramédico 1, Paramédico 2, Conductor">
+      </div>
+     </div><!-- Medicamentos de Emergencia -->
+     <div>
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">💊 Medicamentos de Emergencia</h4>
+      <div class="medication-quick-add"><button type="button" class="medication-btn" data-med="Epinefrina">Epinefrina</button> <button type="button" class="medication-btn" data-med="Atropina">Atropina</button> <button type="button" class="medication-btn" data-med="Morfina">Morfina</button> <button type="button" class="medication-btn" data-med="Diazepam">Diazepam</button> <button type="button" class="medication-btn" data-med="Furosemida">Furosemida</button> <button type="button" class="medication-btn" data-med="Nitroglicerina">Nitroglicerina</button> <button type="button" class="medication-btn" data-med="Dextrosa">Dextrosa 50%</button> <button type="button" class="medication-btn" data-med="Naloxona">Naloxona</button>
+      </div><textarea id="medicationsAdministered" class="form-input mt-2" rows="2" placeholder="Medicamentos administrados (se agregarán automáticamente)"></textarea>
+     </div>
+     <div class="flex justify-end space-x-3 pt-4"><button type="button" id="cancelCallBtn" class="btn-secondary">Cancelar</button> <button type="submit" id="saveCallBtn" class="btn-primary"> <span id="saveCallText">🚨 Despachar Ambulancia</span>
+       <div id="saveCallSpinner" class="loading-spinner ml-2 hidden"></div></button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <script>
+        // Configuración por defecto
+        const defaultConfig = {
+            service_name: "Servicio de Emergencias Médicas",
+            base_station: "Central de Ambulancias Norte",
+            emergency_number: "911"
+        };
+
+        // Variables globales
+        let allCalls = [];
+        let currentModule = 'calls';
+        let currentFilter = 'all';
+        let selectedMedications = [];
+
+        // Función para actualizar la UI basada en la configuración
+        async function onConfigChange(config) {
+            const serviceName = config.service_name || defaultConfig.service_name;
+            const baseStation = config.base_station || defaultConfig.base_station;
+            const emergencyNumber = config.emergency_number || defaultConfig.emergency_number;
+
+            document.getElementById('serviceName').textContent = serviceName;
+            document.getElementById('baseStation').textContent = baseStation;
+            document.getElementById('emergencyNumber').textContent = emergencyNumber;
+        }
+
+        // Función para mapear a capacidades
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        // Función para mapear a valores del panel de edición
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["service_name", config.service_name || defaultConfig.service_name],
+                ["base_station", config.base_station || defaultConfig.base_station],
+                ["emergency_number", config.emergency_number || defaultConfig.emergency_number]
+            ]);
+        }
+
+        // Handler para cambios de datos
+        const dataHandler = {
+            onDataChanged(data) {
+                allCalls = data;
+                updateMetrics();
+                renderCurrentModule();
+                updateOperationsMap();
+                updateDailyStats();
+            }
+        };
+
+        // Inicializar SDKs
+        async function initializeApp() {
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error("Error inicializando Data SDK");
+                }
+            }
+        }
+
+        // Actualizar métricas principales
+        function updateMetrics() {
+            const totalCalls = allCalls.length;
+            const activeCalls = allCalls.filter(call => 
+                ['dispatched', 'en-route', 'on-scene', 'transporting'].includes(call.status)
+            ).length;
+            const ambulancesDeployed = new Set(
+                allCalls.filter(call => call.status !== 'completed').map(call => call.vehicle_number)
+            ).size;
+            const criticalCases = allCalls.filter(call => 
+                call.triage_level === '1' && call.status !== 'completed'
+            ).length;
+
+            // Calcular tiempo promedio de respuesta
+            const completedCalls = allCalls.filter(call => call.arrival_time && call.dispatch_time);
+            let avgResponseTime = 0;
+            if (completedCalls.length > 0) {
+                const totalTime = completedCalls.reduce((sum, call) => {
+                    const dispatch = new Date(call.dispatch_time);
+                    const arrival = new Date(call.arrival_time);
+                    return sum + (arrival - dispatch) / (1000 * 60); // minutos
+                }, 0);
+                avgResponseTime = Math.round(totalTime / completedCalls.length);
+            }
+
+            document.getElementById('totalCalls').textContent = totalCalls;
+            document.getElementById('activeCalls').textContent = activeCalls;
+            document.getElementById('ambulancesDeployed').textContent = ambulancesDeployed;
+            document.getElementById('criticalCases').textContent = criticalCases;
+            document.getElementById('avgResponseTime').textContent = avgResponseTime;
+        }
+
+        // Cambiar módulo
+        function switchModule(module) {
+            currentModule = module;
+            
+            // Actualizar tabs
+            document.querySelectorAll('.module-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(module + 'Tab').classList.add('active');
+            
+            // Mostrar/ocultar contenedores
+            document.getElementById('callsContainer').classList.toggle('hidden', module !== 'calls');
+            document.getElementById('triageContainer').classList.toggle('hidden', module !== 'triage');
+            document.getElementById('trackingContainer').classList.toggle('hidden', module !== 'tracking');
+            
+            renderCurrentModule();
+        }
+
+        // Renderizar módulo actual
+        function renderCurrentModule() {
+            switch(currentModule) {
+                case 'calls':
+                    renderCalls();
+                    break;
+                case 'triage':
+                    renderTriagePanel();
+                    break;
+                case 'tracking':
+                    renderTrackingPanel();
+                    break;
+            }
+        }
+
+        // Renderizar llamadas
+        function renderCalls() {
+            const container = document.getElementById('callsContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            let filteredCalls = allCalls;
+            if (currentFilter !== 'all') {
+                filteredCalls = filteredCalls.filter(call => call.status === currentFilter);
+            }
+
+            if (filteredCalls.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // Ordenar por prioridad y tiempo
+            filteredCalls.sort((a, b) => {
+                const priorityOrder = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
+                const priorityDiff = priorityOrder[a.triage_level] - priorityOrder[b.triage_level];
+                if (priorityDiff !== 0) return priorityDiff;
+                return new Date(b.call_time) - new Date(a.call_time);
+            });
+
+            container.innerHTML = filteredCalls.map(call => `
+                <div class="emergency-card triage-${getTriageColor(call.triage_level)} p-4">
+                    ${call.triage_level === '1' ? '<div class="emergency-pulse"></div>' : ''}
+                    
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="crew-avatar">
+                                ${call.patient_name.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">${call.patient_name}</h4>
+                                <p class="text-sm text-gray-600">${call.patient_age} años - ${call.patient_gender}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="triage-badge triage-${call.triage_level}">
+                                NIVEL ${call.triage_level}
+                            </span>
+                            <span class="status-badge status-${call.status}">
+                                ${getStatusText(call.status)}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                        <div>
+                            <p class="text-sm text-gray-500">Ubicación</p>
+                            <p class="font-medium text-sm">${call.location_address}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Ambulancia</p>
+                            <p class="font-medium">${call.vehicle_number}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Hospital Destino</p>
+                            <p class="font-medium text-sm">${call.destination_hospital}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="text-sm text-gray-500 mb-1">Síntomas</p>
+                        <p class="text-sm text-gray-700">${call.symptoms}</p>
+                    </div>
+                    
+                    ${call.vital_signs ? `
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-500 mb-1">Signos Vitales</p>
+                            <div class="grid grid-cols-3 gap-2 text-xs">
+                                ${renderVitalSigns(call.vital_signs)}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${call.medications_administered ? `
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-500 mb-1">💊 Medicamentos</p>
+                            <p class="text-sm text-gray-700">${call.medications_administered}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <!-- Timeline de Estados -->
+                    <div class="mb-3">
+                        <p class="text-sm text-gray-500 mb-2">📋 Estado del Servicio</p>
+                        <div class="space-y-1">
+                            ${renderTimeline(call)}
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center pt-3 border-t">
+                        <span class="text-xs text-gray-400">
+                            Llamada: ${formatDateTime(call.call_time)}
+                        </span>
+                        <div class="flex space-x-2">
+                            ${call.status !== 'completed' ? `
+                                <button onclick="updateCallStatus('${call.__backendId}', '${getNextStatus(call.status)}')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                    ${getNextStatusText(call.status)}
+                                </button>
+                                <button onclick="viewCallDetails('${call.__backendId}')" class="text-green-600 hover:text-green-800 text-sm font-medium">
+                                    Ver Detalles
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteCall('${call.__backendId}')" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar panel de triage
+        function renderTriagePanel() {
+            const container = document.getElementById('triageContent');
+            
+            const activeCalls = allCalls.filter(call => 
+                ['dispatched', 'en-route', 'on-scene', 'transporting'].includes(call.status)
+            );
+            
+            if (activeCalls.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-4">🏥</div>
+                        <p class="text-gray-600">No hay casos activos para evaluar</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Agrupar por nivel de triage
+            const triageGroups = {
+                '1': activeCalls.filter(call => call.triage_level === '1'),
+                '2': activeCalls.filter(call => call.triage_level === '2'),
+                '3': activeCalls.filter(call => call.triage_level === '3'),
+                '4': activeCalls.filter(call => call.triage_level === '4'),
+                '5': activeCalls.filter(call => call.triage_level === '5')
+            };
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+                    ${Object.entries(triageGroups).map(([level, calls]) => `
+                        <div class="triage-${getTriageColor(level)} border-2 border-gray-200 rounded-lg p-4">
+                            <div class="text-center mb-3">
+                                <div class="triage-badge triage-${level} inline-block">NIVEL ${level}</div>
+                                <p class="text-sm mt-1 font-medium">${getTriageDescription(level)}</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold">${calls.length}</div>
+                                <div class="text-xs text-gray-600">casos activos</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="space-y-4">
+                    <h4 class="text-lg font-semibold">🚨 Casos Críticos (Nivel 1)</h4>
+                    ${triageGroups['1'].length > 0 ? 
+                        triageGroups['1'].map(call => renderTriageCard(call)).join('') :
+                        '<p class="text-gray-500 text-center py-4">No hay casos críticos activos</p>'
+                    }
+                    
+                    <h4 class="text-lg font-semibold">⚠️ Casos Urgentes (Nivel 2)</h4>
+                    ${triageGroups['2'].length > 0 ? 
+                        triageGroups['2'].map(call => renderTriageCard(call)).join('') :
+                        '<p class="text-gray-500 text-center py-4">No hay casos urgentes activos</p>'
+                    }
+                </div>
+            `;
+        }
+
+        // Renderizar panel de seguimiento
+        function renderTrackingPanel() {
+            const container = document.getElementById('trackingContent');
+            
+            const activeCalls = allCalls.filter(call => 
+                ['dispatched', 'en-route', 'on-scene', 'transporting'].includes(call.status)
+            );
+            
+            if (activeCalls.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-4">📍</div>
+                        <p class="text-gray-600">No hay ambulancias en servicio</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-lg font-semibold mb-4">🚑 Ambulancias Activas</h4>
+                        <div class="space-y-3">
+                            ${activeCalls.map(call => `
+                                <div class="emergency-card p-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                                            <span class="font-semibold">${call.vehicle_number}</span>
+                                        </div>
+                                        <span class="status-badge status-${call.status}">${getStatusText(call.status)}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mb-1">Paciente: ${call.patient_name}</p>
+                                    <p class="text-sm text-gray-600 mb-1">Destino: ${call.destination_hospital}</p>
+                                    <div class="flex justify-between text-xs text-gray-500">
+                                        <span>Tiempo en servicio: ${getServiceTime(call.dispatch_time)}</span>
+                                        <span>Triage: Nivel ${call.triage_level}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-semibold mb-4">🗺️ Mapa de Seguimiento</h4>
+                        <div class="map-container">
+                            <div class="absolute inset-0 p-4">
+                                ${activeCalls.map((call, index) => `
+                                    <div class="map-marker marker-ambulance" style="top: ${20 + index * 40}px; left: ${30 + index * 50}px;" title="${call.vehicle_number}"></div>
+                                `).join('')}
+                                <div class="map-marker marker-hospital" style="top: 80px; right: 30px;" title="Hospital"></div>
+                                <div class="route-line" style="top: 50px; left: 50px; width: 200px; transform: rotate(15deg);"></div>
+                            </div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <div class="bg-white bg-opacity-90 rounded-lg p-3">
+                                    <div class="flex items-center justify-between text-sm">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-3 h-3 bg-red-600 rounded-full"></div>
+                                            <span>Ambulancias: ${activeCalls.length}</span>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-3 h-3 bg-green-600 rounded-full"></div>
+                                            <span>Hospitales: 5</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Funciones auxiliares
+        function getTriageColor(level) {
+            const colors = { '1': 'red', '2': 'orange', '3': 'yellow', '4': 'green', '5': 'blue' };
+            return colors[level] || 'gray';
+        }
+
+        function getTriageDescription(level) {
+            const descriptions = {
+                '1': 'CRÍTICO - Inmediato',
+                '2': 'URGENTE - 15 min',
+                '3': 'MENOS URGENTE - 30 min',
+                '4': 'NO URGENTE - 60 min',
+                '5': 'SIN URGENCIA - 120 min'
+            };
+            return descriptions[level] || 'Desconocido';
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'dispatched': 'Despachada',
+                'en-route': 'En Ruta',
+                'on-scene': 'En Escena',
+                'transporting': 'Transportando',
+                'arrived': 'En Hospital',
+                'completed': 'Completado'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getNextStatus(currentStatus) {
+            const statusFlow = {
+                'dispatched': 'en-route',
+                'en-route': 'on-scene',
+                'on-scene': 'transporting',
+                'transporting': 'arrived',
+                'arrived': 'completed'
+            };
+            return statusFlow[currentStatus] || currentStatus;
+        }
+
+        function getNextStatusText(currentStatus) {
+            const nextStatusTexts = {
+                'dispatched': '🚗 Marcar En Ruta',
+                'en-route': '📍 Marcar En Escena',
+                'on-scene': '🚑 Iniciar Transporte',
+                'transporting': '🏥 Marcar Llegada',
+                'arrived': '✅ Completar Servicio'
+            };
+            return nextStatusTexts[currentStatus] || 'Actualizar';
+        }
+
+        function renderVitalSigns(vitalSignsString) {
+            try {
+                const vitals = JSON.parse(vitalSignsString);
+                return Object.entries(vitals).map(([key, value]) => 
+                    `<div class="bg-gray-100 p-1 rounded text-center">
+                        <div class="font-bold">${value}</div>
+                        <div class="text-xs text-gray-600">${key}</div>
+                    </div>`
+                ).join('');
+            } catch (e) {
+                return '<div class="text-xs text-gray-500">Signos vitales no válidos</div>';
+            }
+        }
+
+        function renderTimeline(call) {
+            const timeline = [
+                { status: 'dispatched', time: call.dispatch_time, label: 'Despachada' },
+                { status: 'en-route', time: call.arrival_time, label: 'En Ruta' },
+                { status: 'on-scene', time: call.departure_time, label: 'En Escena' },
+                { status: 'transporting', time: null, label: 'Transportando' },
+                { status: 'arrived', time: call.hospital_arrival_time, label: 'En Hospital' },
+                { status: 'completed', time: null, label: 'Completado' }
+            ];
+            
+            const currentStatusIndex = timeline.findIndex(item => item.status === call.status);
+            
+            return timeline.map((item, index) => {
+                let className = 'timeline-item';
+                if (index < currentStatusIndex) className += ' completed';
+                if (index === currentStatusIndex) className += ' active';
+                
+                return `
+                    <div class="${className}">
+                        <span class="text-xs font-medium">${item.label}</span>
+                        ${item.time ? `<span class="text-xs text-gray-500 ml-2">${formatTime(item.time)}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTriageCard(call) {
+            return `
+                <div class="emergency-card triage-${getTriageColor(call.triage_level)} p-3 mb-2">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-semibold">${call.patient_name}</p>
+                            <p class="text-sm text-gray-600">${call.symptoms.substring(0, 50)}...</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="status-badge status-${call.status}">${getStatusText(call.status)}</span>
+                            <p class="text-xs text-gray-500 mt-1">${call.vehicle_number}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('es-ES', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('es-ES', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getServiceTime(dispatchTime) {
+            const now = new Date();
+            const dispatch = new Date(dispatchTime);
+            const diffMinutes = Math.floor((now - dispatch) / (1000 * 60));
+            
+            if (diffMinutes < 60) {
+                return `${diffMinutes} min`;
+            } else {
+                const hours = Math.floor(diffMinutes / 60);
+                const minutes = diffMinutes % 60;
+                return `${hours}h ${minutes}m`;
+            }
+        }
+
+        // Actualizar mapa de operaciones
+        function updateOperationsMap() {
+            const activeAmbulances = allCalls.filter(call => 
+                ['dispatched', 'en-route', 'on-scene', 'transporting'].includes(call.status)
+            ).length;
+            
+            document.getElementById('activeAmbulances').textContent = activeAmbulances;
+        }
+
+        // Actualizar estadísticas diarias
+        function updateDailyStats() {
+            const today = new Date().toDateString();
+            const todayCalls = allCalls.filter(call => 
+                new Date(call.call_time).toDateString() === today
+            );
+            
+            const dailyCalls = todayCalls.length;
+            const dailyCritical = todayCalls.filter(call => call.triage_level === '1').length;
+            
+            // Calcular tiempo promedio del día
+            const completedToday = todayCalls.filter(call => call.arrival_time && call.dispatch_time);
+            let avgTime = 0;
+            if (completedToday.length > 0) {
+                const totalTime = completedToday.reduce((sum, call) => {
+                    const dispatch = new Date(call.dispatch_time);
+                    const arrival = new Date(call.arrival_time);
+                    return sum + (arrival - dispatch) / (1000 * 60);
+                }, 0);
+                avgTime = Math.round(totalTime / completedToday.length);
+            }
+            
+            // Contar medicamentos usados
+            const medicationsUsed = todayCalls.reduce((count, call) => {
+                if (call.medications_administered) {
+                    return count + call.medications_administered.split(',').length;
+                }
+                return count;
+            }, 0);
+            
+            document.getElementById('dailyCalls').textContent = dailyCalls;
+            document.getElementById('avgTime').textContent = `${avgTime} min`;
+            document.getElementById('dailyCritical').textContent = dailyCritical;
+            document.getElementById('medicationsUsed').textContent = medicationsUsed;
+        }
+
+        // Funciones de modal y formulario
+        function openCallModal() {
+            document.getElementById('callModal').classList.remove('hidden');
+            selectedMedications = [];
+            updateMedicationDisplay();
+        }
+
+        function closeCallModal() {
+            document.getElementById('callModal').classList.add('hidden');
+            document.getElementById('callForm').reset();
+            selectedMedications = [];
+            
+            // Limpiar selección de triage
+            document.querySelectorAll('.triage-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Limpiar selección de medicamentos
+            document.querySelectorAll('.medication-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+        }
+
+        async function saveCall(event) {
+            event.preventDefault();
+            
+            if (allCalls.length >= 999) {
+                showNotification('Límite alcanzado: máximo 999 registros permitidos', 'error');
+                return;
+            }
+            
+            const saveBtn = document.getElementById('saveCallBtn');
+            const saveText = document.getElementById('saveCallText');
+            const saveSpinner = document.getElementById('saveCallSpinner');
+            
+            // Mostrar loading
+            saveBtn.disabled = true;
+            saveText.textContent = 'Despachando...';
+            saveSpinner.classList.remove('hidden');
+            
+            try {
+                // Recopilar signos vitales
+                const vitalSigns = {
+                    presion: document.getElementById('bloodPressure').value,
+                    pulso: document.getElementById('heartRate').value,
+                    temperatura: document.getElementById('temperature').value,
+                    saturacion: document.getElementById('oxygenSat').value,
+                    respiracion: document.getElementById('respRate').value,
+                    glucosa: document.getElementById('glucose').value
+                };
+                
+                const callData = {
+                    ambulance_id: generateId(),
+                    call_id: generateCallId(),
+                    patient_name: document.getElementById('patientName').value,
+                    patient_age: parseInt(document.getElementById('patientAge').value),
+                    patient_gender: document.getElementById('patientGender').value,
+                    call_time: new Date().toISOString(),
+                    location_address: document.getElementById('locationAddress').value,
+                    location_lat: parseFloat(document.getElementById('locationLat').value) || 19.432608,
+                    location_lng: parseFloat(document.getElementById('locationLng').value) || -99.133209,
+                    destination_hospital: document.getElementById('destinationHospital').value,
+                    destination_lat: 19.440000, // Coordenadas del hospital
+                    destination_lng: -99.140000,
+                    triage_level: document.getElementById('triageLevel').value,
+                    triage_score: calculateTriageScore(document.getElementById('triageLevel').value),
+                    vital_signs: JSON.stringify(vitalSigns),
+                    symptoms: document.getElementById('symptoms').value,
+                    medical_history: document.getElementById('medicalHistory').value,
+                    medications_administered: selectedMedications.join(', '),
+                    paramedic_notes: '',
+                    status: 'dispatched',
+                    dispatch_time: new Date().toISOString(),
+                    arrival_time: null,
+                    departure_time: null,
+                    hospital_arrival_time: null,
+                    crew_members: document.getElementById('crewMembers').value,
+                    vehicle_number: document.getElementById('vehicleNumber').value,
+                    created_at: new Date().toISOString()
+                };
+                
+                const result = await window.dataSdk.create(callData);
+                
+                if (result.isOk) {
+                    closeCallModal();
+                    showNotification('Ambulancia despachada correctamente', 'success');
+                } else {
+                    showNotification('Error al despachar la ambulancia', 'error');
+                }
+            } catch (error) {
+                showNotification('Error al procesar el formulario', 'error');
+            } finally {
+                // Restaurar botón
+                saveBtn.disabled = false;
+                saveText.textContent = '🚨 Despachar Ambulancia';
+                saveSpinner.classList.add('hidden');
+            }
+        }
+
+        function generateId() {
+            return 'amb_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function generateCallId() {
+            const now = new Date();
+            const year = now.getFullYear().toString().substr(-2);
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const sequence = String(allCalls.length + 1).padStart(4, '0');
+            return `EMG${year}${month}${day}${sequence}`;
+        }
+
+        function calculateTriageScore(level) {
+            const scores = { '1': 100, '2': 80, '3': 60, '4': 40, '5': 20 };
+            return scores[level] || 0;
+        }
+
+        // Actualizar estado de llamada
+        async function updateCallStatus(callId, newStatus) {
+            const call = allCalls.find(c => c.__backendId === callId);
+            if (!call) return;
+            
+            const updatedCall = { ...call, status: newStatus };
+            
+            // Actualizar timestamps según el estado
+            const now = new Date().toISOString();
+            switch(newStatus) {
+                case 'en-route':
+                    updatedCall.dispatch_time = updatedCall.dispatch_time || now;
+                    break;
+                case 'on-scene':
+                    updatedCall.arrival_time = now;
+                    break;
+                case 'transporting':
+                    updatedCall.departure_time = now;
+                    break;
+                case 'arrived':
+                    updatedCall.hospital_arrival_time = now;
+                    break;
+            }
+            
+            const result = await window.dataSdk.update(updatedCall);
+            
+            if (result.isOk) {
+                showNotification(`Estado actualizado: ${getStatusText(newStatus)}`, 'success');
+            } else {
+                showNotification('Error al actualizar el estado', 'error');
+            }
+        }
+
+        // Eliminar llamada
+        async function deleteCall(callId) {
+            const call = allCalls.find(c => c.__backendId === callId);
+            if (!call) return;
+            
+            // Confirmación inline
+            const callCard = event.target.closest('.emergency-card');
+            const originalContent = callCard.innerHTML;
+            
+            callCard.innerHTML = `
+                <div class="p-4 text-center">
+                    <p class="text-gray-700 mb-4">¿Confirmar eliminación del servicio de ${call.patient_name}?</p>
+                    <div class="flex justify-center space-x-3">
+                        <button onclick="confirmDeleteCall('${callId}')" class="btn-primary bg-red-600 hover:bg-red-700">
+                            Confirmar
+                        </button>
+                        <button onclick="cancelDelete(this, \`${originalContent.replace(/`/g, '\\`')}\`)" class="btn-secondary">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function confirmDeleteCall(callId) {
+            const call = allCalls.find(c => c.__backendId === callId);
+            if (!call) return;
+            
+            const result = await window.dataSdk.delete(call);
+            
+            if (result.isOk) {
+                showNotification('Servicio eliminado correctamente', 'success');
+            } else {
+                showNotification('Error al eliminar el servicio', 'error');
+            }
+        }
+
+        function cancelDelete(button, originalContent) {
+            const card = button.closest('.emergency-card');
+            card.innerHTML = originalContent;
+        }
+
+        function viewCallDetails(callId) {
+            const call = allCalls.find(c => c.__backendId === callId);
+            if (!call) return;
+            
+            showNotification(`Visualizando detalles del servicio ${call.call_id}`, 'info');
+        }
+
+        function updateMedicationDisplay() {
+            document.getElementById('medicationsAdministered').value = selectedMedications.join(', ');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            }[type] || 'bg-blue-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar aplicación
+            initializeApp();
+            
+            // Actualizar tiempo actual cada segundo
+            function updateCurrentTime() {
+                document.getElementById('currentTime').textContent = 
+                    new Date().toLocaleTimeString('es-ES', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+            }
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            // Navegación de módulos
+            document.getElementById('callsTab').addEventListener('click', () => switchModule('calls'));
+            document.getElementById('triageTab').addEventListener('click', () => switchModule('triage'));
+            document.getElementById('trackingTab').addEventListener('click', () => switchModule('tracking'));
+            
+            // Botones de modal
+            document.getElementById('newCallBtn').addEventListener('click', openCallModal);
+            document.getElementById('closeCallModal').addEventListener('click', closeCallModal);
+            document.getElementById('cancelCallBtn').addEventListener('click', closeCallModal);
+            document.getElementById('addFirstCallBtn').addEventListener('click', openCallModal);
+            
+            // Formulario
+            document.getElementById('callForm').addEventListener('submit', saveCall);
+            
+            // Filtros de estado
+            document.querySelectorAll('[data-filter]').forEach(button => {
+                button.addEventListener('click', function() {
+                    currentFilter = this.dataset.filter;
+                    renderCalls();
+                });
+            });
+            
+            // Selección de triage
+            document.querySelectorAll('.triage-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.triage-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('triageLevel').value = this.dataset.triage;
+                });
+            });
+            
+            // Selección de medicamentos
+            document.querySelectorAll('.medication-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const medication = this.dataset.med;
+                    
+                    if (this.classList.contains('selected')) {
+                        // Deseleccionar
+                        this.classList.remove('selected');
+                        selectedMedications = selectedMedications.filter(med => med !== medication);
+                    } else {
+                        // Seleccionar
+                        this.classList.add('selected');
+                        selectedMedications.push(medication);
+                    }
+                    
+                    updateMedicationDisplay();
+                });
+            });
+            
+            // Cerrar modal al hacer clic fuera
+            document.getElementById('callModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeCallModal();
+                }
+            });
+            
+            // Aplicar configuración inicial
+            onConfigChange(defaultConfig);
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9996752257d66b59',t:'MTc2MjI4MzkwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

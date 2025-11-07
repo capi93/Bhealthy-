@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carga de Documentos - Portal del Paciente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f0f5ff;
+        }
+        <a href="PAG2.HTML">IR A EXPEDIENTE </a>
+        .document-card {
+            transition: all 0.3s ease;
+        }
+        
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .upload-area {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+        }
+        
+        .success-animation {
+            animation: fadeInOut 2s ease;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-6 shadow-lg">
+            <div class="container mx-auto px-4 md:px-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">Portal del Paciente</h1>
+                        <p class="text-blue-100">Sistema de Gestión Documental</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="hidden md:block text-right">
+                            <p class="font-medium">Juan Pérez</p>
+                            <p class="text-sm text-blue-100">ID: PAC-2023-0542</p>
+                        </div>
+                        <div class="bg-white text-blue-700 rounded-full h-10 w-10 flex items-center justify-center font-bold">
+                            JP
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 md:px-6 py-8">
+            <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-2">Carga de Documentos de Identificación</h2>
+                <p class="text-gray-600 mb-6">Por favor, sube los documentos solicitados para completar tu expediente médico.</p>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-blue-700">
+                                Los documentos deben estar en formato PDF, JPG o PNG y no exceder 5MB cada uno.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- INE -->
+                    <div class="document-card bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                                </svg>
+                            </div>
+                            <h3 class="ml-3 text-lg font-medium text-gray-800">INE / Credencial de Elector</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Sube ambos lados de tu credencial para votar vigente.</p>
+                        <div class="upload-area rounded-lg p-4 text-center cursor-pointer" id="ine-upload-area">
+                            <input type="file" id="ine-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Haz clic para seleccionar o arrastra tu archivo aquí</p>
+                            <p class="text-xs text-gray-400 mt-1">PDF, JPG o PNG (máx. 5MB)</p>
+                        </div>
+                        <div id="ine-preview" class="mt-3 hidden">
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span id="ine-filename" class="text-sm text-gray-600 truncate max-w-[150px]"></span>
+                                </div>
+                                <button id="ine-remove" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- CURP -->
+                    <div class="document-card bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <h3 class="ml-3 text-lg font-medium text-gray-800">CURP</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Documento oficial de tu Clave Única de Registro de Población.</p>
+                        <div class="upload-area rounded-lg p-4 text-center cursor-pointer" id="curp-upload-area">
+                            <input type="file" id="curp-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Haz clic para seleccionar o arrastra tu archivo aquí</p>
+                            <p class="text-xs text-gray-400 mt-1">PDF, JPG o PNG (máx. 5MB)</p>
+                        </div>
+                        <div id="curp-preview" class="mt-3 hidden">
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span id="curp-filename" class="text-sm text-gray-600 truncate max-w-[150px]"></span>
+                                </div>
+                                <button id="curp-remove" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Acta de Nacimiento -->
+                    <div class="document-card bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-purple-100 p-3 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <h3 class="ml-3 text-lg font-medium text-gray-800">Acta de Nacimiento</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Copia de tu acta de nacimiento oficial.</p>
+                        <div class="upload-area rounded-lg p-4 text-center cursor-pointer" id="acta-upload-area">
+                            <input type="file" id="acta-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Haz clic para seleccionar o arrastra tu archivo aquí</p>
+                            <p class="text-xs text-gray-400 mt-1">PDF, JPG o PNG (máx. 5MB)</p>
+                        </div>
+                        <div id="acta-preview" class="mt-3 hidden">
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span id="acta-filename" class="text-sm text-gray-600 truncate max-w-[150px]"></span>
+                                </div>
+                                <button id="acta-remove" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Acta de Matrimonio -->
+                    <div class="document-card bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-pink-100 p-3 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </div>
+                            <h3 class="ml-3 text-lg font-medium text-gray-800">Acta de Matrimonio</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Si aplica, copia de tu acta de matrimonio.</p>
+                        <div class="upload-area rounded-lg p-4 text-center cursor-pointer" id="matrimonio-upload-area">
+                            <input type="file" id="matrimonio-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Haz clic para seleccionar o arrastra tu archivo aquí</p>
+                            <p class="text-xs text-gray-400 mt-1">PDF, JPG o PNG (máx. 5MB)</p>
+                        </div>
+                        <div id="matrimonio-preview" class="mt-3 hidden">
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span id="matrimonio-filename" class="text-sm text-gray-600 truncate max-w-[150px]"></span>
+                                </div>
+                                <button id="matrimonio-remove" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pasaporte -->
+                    <div class="document-card bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                </svg>
+                            </div>
+                            <h3 class="ml-3 text-lg font-medium text-gray-800">Pasaporte</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Copia de tu pasaporte vigente (opcional).</p>
+                        <div class="upload-area rounded-lg p-4 text-center cursor-pointer" id="pasaporte-upload-area">
+                            <input type="file" id="pasaporte-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Haz clic para seleccionar o arrastra tu archivo aquí</p>
+                            <p class="text-xs text-gray-400 mt-1">PDF, JPG o PNG (máx. 5MB)</p>
+                        </div>
+                        <div id="pasaporte-preview" class="mt-3 hidden">
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span id="pasaporte-filename" class="text-sm text-gray-600 truncate max-w-[150px]"></span>
+                                </div>
+                                <button id="pasaporte-remove" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Acta de Defunción -->
+                    <div class="document-card bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-gray-100 p-3 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <h3 class="ml-3 text-lg font-medium text-gray-800">Acta de Defunción</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">Si aplica, para trámites relacionados con fallecimiento.</p>
+                        <div class="upload-area rounded-lg p-4 text-center cursor-pointer" id="defuncion-upload-area">
+                            <input type="file" id="defuncion-file" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Haz clic para seleccionar o arrastra tu archivo aquí</p>
+                            <p class="text-xs text-gray-400 mt-1">PDF, JPG o PNG (máx. 5MB)</p>
+                        </div>
+                        <div id="defuncion-preview" class="mt-3 hidden">
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span id="defuncion-filename" class="text-sm text-gray-600 truncate max-w-[150px]"></span>
+                                </div>
+                                <button id="defuncion-remove" class="text-red-500 hover:text-red-700">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex flex-col md:flex-row justify-between items-center">
+                    <div class="text-sm text-gray-500 mb-4 md:mb-0">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                            Tus documentos están protegidos y encriptados
+                        </div>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                            Guardar y continuar después
+                        </button>
+                        <button id="submit-button" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                            <span>Enviar documentos</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Success notification -->
+    <div id="success-notification" class="fixed bottom-5 right-5 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>¡Documento cargado correctamente!</span>
+    </div>
+
+    <script>
+        // Function to handle file uploads
+        function setupFileUpload(fileId, uploadAreaId, previewId, filenameId, removeId) {
+            const fileInput = document.getElementById(fileId);
+            const uploadArea = document.getElementById(uploadAreaId);
+            const preview = document.getElementById(previewId);
+            const filename = document.getElementById(filenameId);
+            const removeButton = document.getElementById(removeId);
+            
+            // Click on upload area to trigger file input
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // Handle drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('border-blue-500', 'bg-blue-50');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('border-blue-500', 'bg-blue-50');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileChange();
+                }
+            });
+            
+            // Handle file selection
+            fileInput.addEventListener('change', handleFileChange);
+            
+            function handleFileChange() {
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    
+                    // Check file size (max 5MB)
+                    if (file.size > 5 * 1024 * 1024) {
+                        alert('El archivo es demasiado grande. El tamaño máximo es 5MB.');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    // Check file type
+                    const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+                    if (!validTypes.includes(file.type)) {
+                        alert('Formato de archivo no válido. Por favor, sube un archivo PDF, JPG o PNG.');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    // Update UI
+                    filename.textContent = file.name;
+                    uploadArea.classList.add('bg-green-50', 'border-green-500');
+                    preview.classList.remove('hidden');
+                    
+                    // Show success notification
+                    showNotification();
+                }
+            }
+            
+            // Remove file
+            removeButton.addEventListener('click', () => {
+                fileInput.value = '';
+                preview.classList.add('hidden');
+                uploadArea.classList.remove('bg-green-50', 'border-green-500');
+            });
+        }
+        
+        // Setup all file uploads
+        document.addEventListener('DOMContentLoaded', () => {
+            setupFileUpload('ine-file', 'ine-upload-area', 'ine-preview', 'ine-filename', 'ine-remove');
+            setupFileUpload('curp-file', 'curp-upload-area', 'curp-preview', 'curp-filename', 'curp-remove');
+            setupFileUpload('acta-file', 'acta-upload-area', 'acta-preview', 'acta-filename', 'acta-remove');
+            setupFileUpload('matrimonio-file', 'matrimonio-upload-area', 'matrimonio-preview', 'matrimonio-filename', 'matrimonio-remove');
+            setupFileUpload('pasaporte-file', 'pasaporte-upload-area', 'pasaporte-preview', 'pasaporte-filename', 'pasaporte-remove');
+            setupFileUpload('defuncion-file', 'defuncion-upload-area', 'defuncion-preview', 'defuncion-filename', 'defuncion-remove');
+            
+            // Submit button
+            document.getElementById('submit-button').addEventListener('click', () => {
+                // Check if at least one document is uploaded
+                const fileInputs = ['ine-file', 'curp-file', 'acta-file', 'matrimonio-file', 'pasaporte-file', 'defuncion-file'];
+                let hasFiles = false;
+                
+                for (const inputId of fileInputs) {
+                    const input = document.getElementById(inputId);
+                    if (input.files.length > 0) {
+                        hasFiles = true;
+                        break;
+                    }
+                }
+                
+                if (!hasFiles) {
+                    alert('Por favor, sube al menos un documento antes de enviar.');
+                    return;
+                }
+                
+                // Simulate form submission
+                const submitButton = document.getElementById('submit-button');
+                const originalText = submitButton.innerHTML;
+                
+                submitButton.innerHTML = `
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Enviando...
+                `;
+                
+                setTimeout(() => {
+                    submitButton.innerHTML = originalText;
+                    alert('¡Documentos enviados correctamente! Tu información ha sido recibida y será procesada en breve.');
+                }, 2000);
+            });
+        });
+        
+        // Show success notification
+        function showNotification() {
+            const notification = document.getElementById('success-notification');
+            notification.classList.remove('hidden');
+            notification.classList.add('flex', 'success-animation');
+            
+            setTimeout(() => {
+                notification.classList.add('hidden');
+                notification.classList.remove('flex', 'success-animation');
+            }, 3000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968ec2cc660ceb12',t:'MTc1NDE1MDE0MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

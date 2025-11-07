@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudios de Imagenología - Seguimiento Clínico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+        }
+        .timeline-container {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #cbd5e1;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -30px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px #3b82f6;
+            z-index: 1;
+        }
+        .timeline-dot.abnormal {
+            background-color: #ef4444;
+            box-shadow: 0 0 0 2px #ef4444;
+        }
+        .timeline-content {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+        }
+        .tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            border-bottom: 3px solid #1e5799;
+            color: #1e5799;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+        .study-card {
+            transition: all 0.3s ease;
+        }
+        .study-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .welcome-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .welcome-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        .close-welcome {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        .sync-animation {
+            animation: rotate 1.5s linear infinite;
+        }
+        @keyframes rotate {
+            from {transform: rotate(0deg);}
+            to {transform: rotate(360deg);}
+        }
+        .image-viewer {
+            position: relative;
+            overflow: hidden;
+            background-color: #000;
+            border-radius: 8px;
+        }
+        .image-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s ease;
+        }
+        .image-viewer:hover .image-controls {
+            opacity: 1;
+        }
+        .control-button {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .control-button:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        .control-button svg {
+            fill: white;
+            width: 20px;
+            height: 20px;
+        }
+        .slider {
+            flex-grow: 1;
+            margin: 0 10px;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.2);
+            position: relative;
+            cursor: pointer;
+        }
+        .slider-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background-color: #3b82f6;
+            width: 30%;
+        }
+        .slider-handle {
+            position: absolute;
+            top: 50%;
+            left: 30%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+        }
+        .thumbnail-container {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 0;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        .thumbnail-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .thumbnail-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .thumbnail-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
+        }
+        .thumbnail {
+            min-width: 80px;
+            height: 60px;
+            margin-right: 8px;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .thumbnail.active {
+            border-color: #3b82f6;
+        }
+        .thumbnail:hover {
+            transform: scale(1.05);
+        }
+        .annotation-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(239, 68, 68, 0.7);
+            border: 2px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            z-index: 10;
+        }
+        .annotation-marker::after {
+            content: attr(data-number);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .annotation-tooltip {
+            position: absolute;
+            background-color: white;
+            border-radius: 4px;
+            padding: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 20;
+            max-width: 200px;
+            display: none;
+        }
+        .annotation-marker:hover + .annotation-tooltip {
+            display: block;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .series-selector {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin-bottom: 15px;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        .series-selector::-webkit-scrollbar {
+            height: 6px;
+        }
+        .series-selector::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .series-selector::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
+        }
+        .series-item {
+            min-width: 120px;
+            padding: 8px 12px;
+            margin-right: 8px;
+            background-color: #f1f5f9;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .series-item.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .series-item:hover:not(.active) {
+            background-color: #e2e8f0;
+        }
+        .comparison-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .comparison-view .image-viewer {
+            height: 400px;
+        }
+        .comparison-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .measurement-line {
+            position: absolute;
+            background-color: rgba(59, 130, 246, 0.7);
+            height: 2px;
+            transform-origin: left center;
+            z-index: 5;
+        }
+        .measurement-line::before,
+        .measurement-line::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            top: -2px;
+        }
+        .measurement-line::before {
+            left: -3px;
+        }
+        .measurement-line::after {
+            right: -3px;
+        }
+        .measurement-label {
+            position: absolute;
+            background-color: rgba(59, 130, 246, 0.9);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            transform: translate(-50%, -100%);
+            margin-top: -5px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-4">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-700 to-indigo-500 p-6 text-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">Estudios de Imagenología</h1>
+                        <p class="text-indigo-100">Visualización y Análisis de Imágenes Médicas</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold" id="currentDate"></p>
+                        <p class="text-sm text-indigo-100" id="currentTime"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del paciente -->
+            <div class="p-6 border-b">
+                <div class="flex flex-col md:flex-row justify-between">
+                    <div class="md:w-1/2 mb-4 md:mb-0">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3">Información del Paciente</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre:</label>
+                                <p class="bg-gray-100 p-2 rounded">Juan Pérez González</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Edad:</label>
+                                <p class="bg-gray-100 p-2 rounded">45 años</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">NSS:</label>
+                                <p class="bg-gray-100 p-2 rounded">123456789</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sexo:</label>
+                                <p class="bg-gray-100 p-2 rounded">Masculino</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-1/2 md:pl-6">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-3">Resumen de Imagenología</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-indigo-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Total de estudios</p>
+                                <p class="text-2xl font-bold text-indigo-700">8</p>
+                            </div>
+                            <div class="bg-green-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Último estudio</p>
+                                <p class="text-md font-medium text-green-700">20/05/2023</p>
+                            </div>
+                            <div class="bg-yellow-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Hallazgos relevantes</p>
+                                <p class="text-2xl font-bold text-yellow-700">2</p>
+                            </div>
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-600">Próximo control</p>
+                                <p class="text-md font-medium text-purple-700">20/08/2023</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pestañas de navegación -->
+            <div class="flex border-b overflow-x-auto">
+                <div class="tab active px-4 py-2" data-tab="dashboard">Panel Principal</div>
+                <div class="tab px-4 py-2" data-tab="viewer">Visor de Imágenes</div>
+                <div class="tab px-4 py-2" data-tab="timeline">Línea de Tiempo</div>
+                <div class="tab px-4 py-2" data-tab="upload">Cargar Estudios</div>
+                <div class="tab px-4 py-2" data-tab="sync">Sincronizar Equipos</div>
+            </div>
+            
+            <!-- Contenido de las pestañas -->
+            <div class="p-6">
+                <!-- Panel Principal -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-indigo-800 mb-4">Estudios Recientes</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                            <!-- Estudio 1: Resonancia Magnética -->
+                            <div class="study-card bg-white rounded-lg border shadow-sm overflow-hidden">
+                                <div class="relative">
+                                    <div class="bg-gray-800 h-48 flex items-center justify-center">
+                                        <svg class="w-full h-full" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                                            <ellipse cx="200" cy="100" rx="150" ry="80" fill="#2a2a2a"/>
+                                            <ellipse cx="200" cy="100" rx="120" ry="60" fill="#3a3a3a"/>
+                                            <ellipse cx="200" cy="100" rx="90" ry="40" fill="#4a4a4a"/>
+                                            <ellipse cx="200" cy="100" rx="60" ry="25" fill="#5a5a5a"/>
+                                            <ellipse cx="200" cy="100" rx="30" ry="15" fill="#6a6a6a"/>
+                                            <path d="M140,80 C160,60 240,60 260,80 C240,100 160,100 140,80 Z" fill="#8a8a8a"/>
+                                        </svg>
+                                    </div>
+                                    <div class="absolute top-2 right-2 bg-indigo-600 text-white text-xs px-2 py-1 rounded">
+                                        RM
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-gray-800">Resonancia Magnética Cerebral</h4>
+                                    <p class="text-sm text-gray-600 mb-2">20/05/2023 - Hospital Central</p>
+                                    <div class="flex items-center text-xs mb-3">
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full mr-2">Hallazgos relevantes</span>
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Con contraste</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mb-3 line-clamp-2">
+                                        Pequeña lesión hiperintensa en T2 en lóbulo temporal derecho. Sin efecto de masa.
+                                    </p>
+                                    <div class="flex justify-between">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium" data-action="view-study" data-study="rm-cerebral">
+                                            Ver estudio
+                                        </button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">
+                                            Descargar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 2: Tomografía -->
+                            <div class="study-card bg-white rounded-lg border shadow-sm overflow-hidden">
+                                <div class="relative">
+                                    <div class="bg-gray-800 h-48 flex items-center justify-center">
+                                        <svg class="w-full h-full" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="100" y="50" width="200" height="100" fill="#2a2a2a"/>
+                                            <ellipse cx="200" cy="100" rx="80" ry="40" fill="#4a4a4a"/>
+                                            <ellipse cx="200" cy="100" rx="60" ry="30" fill="#5a5a5a"/>
+                                            <ellipse cx="200" cy="100" rx="40" ry="20" fill="#6a6a6a"/>
+                                            <ellipse cx="200" cy="100" rx="20" ry="10" fill="#8a8a8a"/>
+                                            <rect x="100" y="95" width="200" height="10" fill="#3a3a3a"/>
+                                            <rect x="195" y="50" width="10" height="100" fill="#3a3a3a"/>
+                                        </svg>
+                                    </div>
+                                    <div class="absolute top-2 right-2 bg-purple-600 text-white text-xs px-2 py-1 rounded">
+                                        TC
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-gray-800">Tomografía de Tórax</h4>
+                                    <p class="text-sm text-gray-600 mb-2">10/04/2023 - Hospital Central</p>
+                                    <div class="flex items-center text-xs mb-3">
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full">Sin hallazgos</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mb-3 line-clamp-2">
+                                        Parénquima pulmonar sin alteraciones. No se observan nódulos ni masas. Estructuras mediastínicas normales.
+                                    </p>
+                                    <div class="flex justify-between">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium" data-action="view-study" data-study="tc-torax">
+                                            Ver estudio
+                                        </button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">
+                                            Descargar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 3: Ultrasonido -->
+                            <div class="study-card bg-white rounded-lg border shadow-sm overflow-hidden">
+                                <div class="relative">
+                                    <div class="bg-gray-800 h-48 flex items-center justify-center">
+                                        <svg class="w-full h-full" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="50" y="30" width="300" height="140" fill="#2a2a2a"/>
+                                            <path d="M100,150 C150,50 250,50 300,150" stroke="#8a8a8a" stroke-width="2" fill="none"/>
+                                            <path d="M100,140 C150,60 250,60 300,140" stroke="#7a7a7a" stroke-width="2" fill="none"/>
+                                            <path d="M100,130 C150,70 250,70 300,130" stroke="#6a6a6a" stroke-width="2" fill="none"/>
+                                            <path d="M100,120 C150,80 250,80 300,120" stroke="#5a5a5a" stroke-width="2" fill="none"/>
+                                            <path d="M100,110 C150,90 250,90 300,110" stroke="#4a4a4a" stroke-width="2" fill="none"/>
+                                            <ellipse cx="200" cy="100" rx="30" ry="20" fill="#3a3a3a"/>
+                                        </svg>
+                                    </div>
+                                    <div class="absolute top-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded">
+                                        US
+                                    </div>
+                                </div>
+                                <div class="p-4">
+                                    <h4 class="font-medium text-gray-800">Ultrasonido Abdominal</h4>
+                                    <p class="text-sm text-gray-600 mb-2">15/03/2023 - Hospital Central</p>
+                                    <div class="flex items-center text-xs mb-3">
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Hallazgos relevantes</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mb-3 line-clamp-2">
+                                        Hígado con aumento difuso de la ecogenicidad sugestivo de esteatosis hepática grado I.
+                                    </p>
+                                    <div class="flex justify-between">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm font-medium" data-action="view-study" data-study="us-abdominal">
+                                            Ver estudio
+                                        </button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">
+                                            Descargar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-indigo-800 mb-4">Distribución por Tipo de Estudio</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div class="bg-white rounded-lg border p-4 shadow-sm">
+                                <h4 class="font-medium text-gray-700 mb-3">Estudios por modalidad</h4>
+                                <div class="h-64">
+                                    <canvas id="studyTypeChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg border p-4 shadow-sm">
+                                <h4 class="font-medium text-gray-700 mb-3">Estudios por región anatómica</h4>
+                                <div class="h-64">
+                                    <canvas id="anatomyChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-indigo-800 mb-4">Estudios Programados</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white rounded-lg overflow-hidden">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Fecha</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Estudio</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Centro</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Estado</th>
+                                        <th class="py-2 px-4 text-left text-sm font-medium text-gray-600">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm">20/08/2023</td>
+                                        <td class="py-3 px-4 text-sm">Resonancia Magnética Cerebral (control)</td>
+                                        <td class="py-3 px-4 text-sm">Hospital Central</td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Programado</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-indigo-600 hover:text-indigo-800 mr-2 text-sm">Detalles</button>
+                                            <button class="text-red-600 hover:text-red-800 text-sm">Cancelar</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-4 text-sm">15/09/2023</td>
+                                        <td class="py-3 px-4 text-sm">Ultrasonido Abdominal (control)</td>
+                                        <td class="py-3 px-4 text-sm">Centro Médico Norte</td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Programado</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-indigo-600 hover:text-indigo-800 mr-2 text-sm">Detalles</button>
+                                            <button class="text-red-600 hover:text-red-800 text-sm">Cancelar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Visor de Imágenes -->
+                <div id="viewer" class="tab-content">
+                    <div class="mb-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start mb-4">
+                            <h3 class="text-lg font-semibold text-indigo-800 mb-2 md:mb-0">Visor de Imágenes</h3>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                <select class="border rounded px-3 py-1 text-sm" id="studySelector">
+                                    <option value="rm-cerebral">RM Cerebral - 20/05/2023</option>
+                                    <option value="tc-torax">TC Tórax - 10/04/2023</option>
+                                    <option value="us-abdominal">US Abdominal - 15/03/2023</option>
+                                </select>
+                                
+                                <div class="flex border rounded overflow-hidden">
+                                    <button class="bg-white px-3 py-1 text-sm border-r" id="singleViewBtn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <rect x="4" y="4" width="16" height="16" rx="2" stroke-width="2" />
+                                        </svg>
+                                        Simple
+                                    </button>
+                                    <button class="bg-gray-100 px-3 py-1 text-sm" id="comparisonViewBtn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v18m0 0h12V3H9z M3 3h6v18H3z" />
+                                        </svg>
+                                        Comparar
+                                    </button>
+                                </div>
+                                
+                                <button class="bg-indigo-600 text-white px-3 py-1 rounded text-sm flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                    </svg>
+                                    Exportar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Series Selector -->
+                        <div class="series-selector">
+                            <div class="series-item active">T1 Axial</div>
+                            <div class="series-item">T2 Axial</div>
+                            <div class="series-item">FLAIR Axial</div>
+                            <div class="series-item">T1 + Contraste</div>
+                            <div class="series-item">T1 Sagital</div>
+                            <div class="series-item">T2 Coronal</div>
+                        </div>
+                        
+                        <!-- Single View Mode -->
+                        <div id="singleViewMode">
+                            <div class="bg-white rounded-lg border shadow-sm p-4 mb-4">
+                                <div class="flex flex-col lg:flex-row gap-4">
+                                    <!-- Image Viewer -->
+                                    <div class="lg:w-3/4">
+                                        <div class="image-viewer h-[500px] relative">
+                                            <!-- Sample Brain MRI Image (SVG representation) -->
+                                            <svg class="w-full h-full" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="500" height="500" fill="#000" />
+                                                <ellipse cx="250" cy="250" rx="200" ry="180" fill="#333" />
+                                                <ellipse cx="250" cy="250" rx="180" ry="160" fill="#444" />
+                                                <ellipse cx="250" cy="250" rx="150" ry="130" fill="#555" />
+                                                <path d="M150,220 C180,180 320,180 350,220 C320,260 180,260 150,220 Z" fill="#666" />
+                                                <path d="M200,300 C220,280 280,280 300,300 C280,320 220,320 200,300 Z" fill="#777" />
+                                                <ellipse cx="190" cy="230" rx="15" ry="15" fill="#888" />
+                                                <ellipse cx="310" cy="230" rx="15" ry="15" fill="#888" />
+                                                <ellipse cx="250" cy="250" rx="8" ry="8" fill="#aaa" />
+                                                
+                                                <!-- Annotation marker -->
+                                                <circle cx="320" cy="200" r="10" fill="rgba(239, 68, 68, 0.7)" stroke="white" stroke-width="2" />
+                                                <text x="320" y="200" text-anchor="middle" dy=".3em" fill="white" font-size="10" font-weight="bold">1</text>
+                                            </svg>
+                                            
+                                            <!-- Annotation marker (HTML version) -->
+                                            <div class="annotation-marker" style="top: 200px; left: 320px;" data-number="1"></div>
+                                            <div class="annotation-tooltip" style="top: 170px; left: 320px;">
+                                                <p class="text-xs font-bold text-gray-800">Lesión hiperintensa</p>
+                                                <p class="text-xs text-gray-600">Pequeña lesión de 5mm en lóbulo temporal derecho.</p>
+                                            </div>
+                                            
+                                            <!-- Measurement line -->
+                                            <div class="measurement-line" style="top: 250px; left: 200px; width: 100px; transform: rotate(0deg);">
+                                                <div class="measurement-label" style="left: 50%;">5.2 cm</div>
+                                            </div>
+                                            
+                                            <!-- Image controls -->
+                                            <div class="image-controls">
+                                                <button class="control-button">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <div class="slider">
+                                                    <div class="slider-fill"></div>
+                                                    <div class="slider-handle"></div>
+                                                </div>
+                                                
+                                                <button class="control-button">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button class="control-button ml-2">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button class="control-button">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button class="control-button">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button class="control-button">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button class="control-button ml-2">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                                                    </svg>
+                                                </button>
+                                                
+                                                <button class="control-button">
+                                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Thumbnails -->
+                                        <div class="thumbnail-container mt-2">
+                                            <div class="thumbnail active bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="30" ry="25" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="25" ry="20" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="32" ry="27" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="27" ry="22" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="34" ry="28" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="29" ry="23" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="35" ry="29" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="30" ry="24" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="36" ry="30" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="31" ry="25" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="37" ry="31" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="32" ry="26" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="38" ry="32" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="33" ry="27" fill="#555" />
+                                                </svg>
+                                            </div>
+                                            <div class="thumbnail bg-gray-800">
+                                                <svg class="w-full h-full" viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg">
+                                                    <rect width="80" height="60" fill="#000" />
+                                                    <ellipse cx="40" cy="30" rx="39" ry="33" fill="#444" />
+                                                    <ellipse cx="40" cy="30" rx="34" ry="28" fill="#555" />
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Study Information -->
+                                    <div class="lg:w-1/4">
+                                        <div class="bg-gray-50 rounded-lg p-4 h-full">
+                                            <h4 class="font-medium text-gray-800 mb-3">Información del Estudio</h4>
+                                            
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Estudio</p>
+                                                    <p class="text-sm font-medium">Resonancia Magnética Cerebral</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Fecha</p>
+                                                    <p class="text-sm">20/05/2023</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Centro</p>
+                                                    <p class="text-sm">Hospital Central</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Médico solicitante</p>
+                                                    <p class="text-sm">Dr. Roberto Méndez</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Radiólogo</p>
+                                                    <p class="text-sm">Dra. María Sánchez</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Serie actual</p>
+                                                    <p class="text-sm">T1 Axial</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs text-gray-500">Imagen</p>
+                                                    <p class="text-sm">15 de 32</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <hr class="my-3 border-gray-300" />
+                                            
+                                            <h4 class="font-medium text-gray-800 mb-2">Hallazgos</h4>
+                                            <div class="space-y-2">
+                                                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-2">
+                                                    <p class="text-xs font-medium text-yellow-800">Lesión hiperintensa</p>
+                                                    <p class="text-xs text-yellow-700">Pequeña lesión de 5mm en lóbulo temporal derecho.</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mt-4">
+                                                <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded text-sm">
+                                                    Ver informe completo
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Comparison View Mode (hidden by default) -->
+                        <div id="comparisonViewMode" class="hidden">
+                            <div class="bg-white rounded-lg border shadow-sm p-4 mb-4">
+                                <div class="flex justify-between items-center mb-4">
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Modo de comparación</h4>
+                                        <p class="text-sm text-gray-600">Comparando estudios de RM Cerebral</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <select class="border rounded px-3 py-1 text-sm">
+                                            <option>RM Cerebral - 20/05/2023</option>
+                                            <option>RM Cerebral - 10/01/2023</option>
+                                        </select>
+                                        <select class="border rounded px-3 py-1 text-sm">
+                                            <option>RM Cerebral - 10/01/2023</option>
+                                            <option>RM Cerebral - 20/05/2023</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="comparison-view">
+                                    <!-- Left Image -->
+                                    <div class="image-viewer relative">
+                                        <div class="comparison-label">20/05/2023</div>
+                                        <svg class="w-full h-full" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="500" height="500" fill="#000" />
+                                            <ellipse cx="250" cy="250" rx="200" ry="180" fill="#333" />
+                                            <ellipse cx="250" cy="250" rx="180" ry="160" fill="#444" />
+                                            <ellipse cx="250" cy="250" rx="150" ry="130" fill="#555" />
+                                            <path d="M150,220 C180,180 320,180 350,220 C320,260 180,260 150,220 Z" fill="#666" />
+                                            <path d="M200,300 C220,280 280,280 300,300 C280,320 220,320 200,300 Z" fill="#777" />
+                                            <ellipse cx="190" cy="230" rx="15" ry="15" fill="#888" />
+                                            <ellipse cx="310" cy="230" rx="15" ry="15" fill="#888" />
+                                            <ellipse cx="250" cy="250" rx="8" ry="8" fill="#aaa" />
+                                            
+                                            <!-- Annotation marker -->
+                                            <circle cx="320" cy="200" r="10" fill="rgba(239, 68, 68, 0.7)" stroke="white" stroke-width="2" />
+                                            <text x="320" y="200" text-anchor="middle" dy=".3em" fill="white" font-size="10" font-weight="bold">1</text>
+                                        </svg>
+                                        
+                                        <!-- Image controls -->
+                                        <div class="image-controls opacity-0 hover:opacity-100 transition-opacity">
+                                            <button class="control-button">
+                                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                                                </svg>
+                                            </button>
+                                            
+                                            <div class="slider">
+                                                <div class="slider-fill"></div>
+                                                <div class="slider-handle"></div>
+                                            </div>
+                                            
+                                            <button class="control-button">
+                                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Right Image -->
+                                    <div class="image-viewer relative">
+                                        <div class="comparison-label">10/01/2023</div>
+                                        <svg class="w-full h-full" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="500" height="500" fill="#000" />
+                                            <ellipse cx="250" cy="250" rx="200" ry="180" fill="#333" />
+                                            <ellipse cx="250" cy="250" rx="180" ry="160" fill="#444" />
+                                            <ellipse cx="250" cy="250" rx="150" ry="130" fill="#555" />
+                                            <path d="M150,220 C180,180 320,180 350,220 C320,260 180,260 150,220 Z" fill="#666" />
+                                            <path d="M200,300 C220,280 280,280 300,300 C280,320 220,320 200,300 Z" fill="#777" />
+                                            <ellipse cx="190" cy="230" rx="15" ry="15" fill="#888" />
+                                            <ellipse cx="310" cy="230" rx="15" ry="15" fill="#888" />
+                                            <ellipse cx="250" cy="250" rx="8" ry="8" fill="#aaa" />
+                                        </svg>
+                                        
+                                        <!-- Image controls -->
+                                        <div class="image-controls opacity-0 hover:opacity-100 transition-opacity">
+                                            <button class="control-button">
+                                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                                                </svg>
+                                            </button>
+                                            
+                                            <div class="slider">
+                                                <div class="slider-fill"></div>
+                                                <div class="slider-handle"></div>
+                                            </div>
+                                            
+                                            <button class="control-button">
+                                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <h4 class="font-medium text-gray-800 mb-2">Análisis comparativo</h4>
+                                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-3">
+                                        <p class="text-sm text-yellow-800">
+                                            <span class="font-medium">Hallazgo nuevo:</span> Se observa una pequeña lesión hiperintensa de 5mm en lóbulo temporal derecho en el estudio actual (20/05/2023) que no estaba presente en el estudio previo (10/01/2023).
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Video Player for MRI/CT/Ultrasound -->
+                        <div class="bg-white rounded-lg border shadow-sm p-4 mb-4">
+                            <h4 class="font-medium text-gray-800 mb-3">Secuencias de video</h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Video 1: MRI Dynamic Sequence -->
+                                <div>
+                                    <p class="text-sm font-medium mb-2">Secuencia dinámica T1 + Contraste</p>
+                                    <div class="video-container">
+                                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="500" height="300" fill="#000" />
+                                            <text x="250" y="150" text-anchor="middle" fill="#666" font-size="14">
+                                                Vista previa del video (secuencia dinámica de RM)
+                                            </text>
+                                            <circle cx="250" cy="150" r="50" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="10,5" />
+                                            <polygon points="235,130 235,170 275,150" fill="#666" />
+                                        </svg>
+                                        
+                                        <!-- Video controls -->
+                                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 p-2 flex items-center">
+                                            <button class="text-white mr-3">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </button>
+                                            <div class="flex-1 h-1 bg-gray-600 rounded-full overflow-hidden">
+                                                <div class="bg-white h-full" style="width: 30%"></div>
+                                            </div>
+                                            <span class="text-white text-xs ml-2">00:15 / 00:45</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Video 2: Ultrasound -->
+                                <div>
+                                    <p class="text-sm font-medium mb-2">Ultrasonido Doppler</p>
+                                    <div class="video-container">
+                                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+                                            <rect width="500" height="300" fill="#000" />
+                                            <text x="250" y="150" text-anchor="middle" fill="#666" font-size="14">
+                                                Vista previa del video (ultrasonido Doppler)
+                                            </text>
+                                            <path d="M150,200 C200,100 300,100 350,200" stroke="#666" stroke-width="2" fill="none" />
+                                            <path d="M150,190 C200,110 300,110 350,190" stroke="#666" stroke-width="2" fill="none" />
+                                            <path d="M150,180 C200,120 300,120 350,180" stroke="#666" stroke-width="2" fill="none" />
+                                            <polygon points="235,130 235,170 275,150" fill="#666" />
+                                        </svg>
+                                        
+                                        <!-- Video controls -->
+                                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 p-2 flex items-center">
+                                            <button class="text-white mr-3">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </button>
+                                            <div class="flex-1 h-1 bg-gray-600 rounded-full overflow-hidden">
+                                                <div class="bg-white h-full" style="width: 45%"></div>
+                                            </div>
+                                            <span class="text-white text-xs ml-2">00:22 / 00:50</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Línea de Tiempo -->
+                <div id="timeline" class="tab-content">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-indigo-800 mb-4">Línea de Tiempo de Estudios</h3>
+                        
+                        <div class="timeline-container">
+                            <div class="timeline-line"></div>
+                            
+                            <!-- Estudio 1: RM Cerebral -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot abnormal"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Resonancia Magnética Cerebral</h4>
+                                            <p class="text-sm text-gray-600">20 de mayo, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Hallazgos relevantes</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <ellipse cx="100" cy="50" rx="70" ry="40" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="50" ry="30" fill="#555" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#666" />
+                                                <circle cx="130" cy="40" r="5" fill="#f00" opacity="0.7" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <ellipse cx="100" cy="50" rx="70" ry="40" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="50" ry="30" fill="#555" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#666" />
+                                                <circle cx="130" cy="40" r="5" fill="#f00" opacity="0.7" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <ellipse cx="100" cy="50" rx="70" ry="40" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="50" ry="30" fill="#555" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#666" />
+                                                <circle cx="130" cy="40" r="5" fill="#f00" opacity="0.7" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <p class="text-sm text-gray-700 mb-2">
+                                            <span class="font-medium">Hallazgos:</span> Pequeña lesión hiperintensa en T2 en lóbulo temporal derecho. Sin efecto de masa.
+                                        </p>
+                                        <p class="text-sm text-gray-700">
+                                            <span class="font-medium">Impresión diagnóstica:</span> Lesión de probable origen vascular. Se sugiere control en 3 meses.
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm mr-3" data-action="view-study" data-study="rm-cerebral">Ver estudio</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar informe</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 2: TC Tórax -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Tomografía de Tórax</h4>
+                                            <p class="text-sm text-gray-600">10 de abril, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Sin hallazgos</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="50" y="20" width="100" height="60" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#555" />
+                                                <ellipse cx="80" cy="50" rx="10" ry="15" fill="#666" />
+                                                <ellipse cx="120" cy="50" rx="10" ry="15" fill="#666" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="50" y="20" width="100" height="60" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#555" />
+                                                <ellipse cx="80" cy="50" rx="10" ry="15" fill="#666" />
+                                                <ellipse cx="120" cy="50" rx="10" ry="15" fill="#666" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="50" y="20" width="100" height="60" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#555" />
+                                                <ellipse cx="80" cy="50" rx="10" ry="15" fill="#666" />
+                                                <ellipse cx="120" cy="50" rx="10" ry="15" fill="#666" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <p class="text-sm text-gray-700 mb-2">
+                                            <span class="font-medium">Hallazgos:</span> Parénquima pulmonar sin alteraciones. No se observan nódulos ni masas. Estructuras mediastínicas normales.
+                                        </p>
+                                        <p class="text-sm text-gray-700">
+                                            <span class="font-medium">Impresión diagnóstica:</span> Estudio sin alteraciones significativas.
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm mr-3" data-action="view-study" data-study="tc-torax">Ver estudio</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar informe</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 3: US Abdominal -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot abnormal"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Ultrasonido Abdominal</h4>
+                                            <p class="text-sm text-gray-600">15 de marzo, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Hallazgos relevantes</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="30" y="20" width="140" height="60" fill="#222" />
+                                                <path d="M50,70 C80,30 120,30 150,70" stroke="#666" stroke-width="2" fill="none" />
+                                                <path d="M50,65 C80,35 120,35 150,65" stroke="#555" stroke-width="2" fill="none" />
+                                                <path d="M50,60 C80,40 120,40 150,60" stroke="#444" stroke-width="2" fill="none" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="15" fill="#333" opacity="0.7" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="30" y="20" width="140" height="60" fill="#222" />
+                                                <path d="M50,70 C80,30 120,30 150,70" stroke="#666" stroke-width="2" fill="none" />
+                                                <path d="M50,65 C80,35 120,35 150,65" stroke="#555" stroke-width="2" fill="none" />
+                                                <path d="M50,60 C80,40 120,40 150,60" stroke="#444" stroke-width="2" fill="none" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="15" fill="#333" opacity="0.7" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="30" y="20" width="140" height="60" fill="#222" />
+                                                <path d="M50,70 C80,30 120,30 150,70" stroke="#666" stroke-width="2" fill="none" />
+                                                <path d="M50,65 C80,35 120,35 150,65" stroke="#555" stroke-width="2" fill="none" />
+                                                <path d="M50,60 C80,40 120,40 150,60" stroke="#444" stroke-width="2" fill="none" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="15" fill="#333" opacity="0.7" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <p class="text-sm text-gray-700 mb-2">
+                                            <span class="font-medium">Hallazgos:</span> Hígado con aumento difuso de la ecogenicidad sugestivo de esteatosis hepática grado I. Resto de órganos abdominales sin alteraciones.
+                                        </p>
+                                        <p class="text-sm text-gray-700">
+                                            <span class="font-medium">Impresión diagnóstica:</span> Esteatosis hepática grado I. Se sugiere control en 6 meses.
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm mr-3" data-action="view-study" data-study="us-abdominal">Ver estudio</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar informe</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Estudio 4: RM Cerebral anterior -->
+                            <div class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-medium">Resonancia Magnética Cerebral</h4>
+                                            <p class="text-sm text-gray-600">10 de enero, 2023</p>
+                                        </div>
+                                        <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Sin hallazgos</span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <ellipse cx="100" cy="50" rx="70" ry="40" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="50" ry="30" fill="#555" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#666" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <ellipse cx="100" cy="50" rx="70" ry="40" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="50" ry="30" fill="#555" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#666" />
+                                            </svg>
+                                        </div>
+                                        <div class="bg-gray-800 h-24 rounded flex items-center justify-center">
+                                            <svg class="w-full h-full" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                                                <ellipse cx="100" cy="50" rx="70" ry="40" fill="#444" />
+                                                <ellipse cx="100" cy="50" rx="50" ry="30" fill="#555" />
+                                                <ellipse cx="100" cy="50" rx="30" ry="20" fill="#666" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <p class="text-sm text-gray-700 mb-2">
+                                            <span class="font-medium">Hallazgos:</span> Parénquima cerebral sin alteraciones de señal. Ventrículos y cisternas de tamaño normal. No se observan lesiones focales.
+                                        </p>
+                                        <p class="text-sm text-gray-700">
+                                            <span class="font-medium">Impresión diagnóstica:</span> Estudio sin alteraciones significativas.
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mt-3 flex justify-end">
+                                        <button class="text-indigo-600 hover:text-indigo-800 text-sm mr-3">Ver estudio</button>
+                                        <button class="text-gray-600 hover:text-gray-800 text-sm">Descargar informe</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Botón para cargar más -->
+                            <div class="flex justify-center mt-6">
+                                <button class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                    Cargar más estudios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cargar Estudios -->
+                <div id="upload" class="tab-content">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-indigo-800 mb-4">Cargar Nuevos Estudios</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-2">Cargar archivos</h4>
+                                <div id="uploadArea" class="upload-area">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                    <p class="text-gray-600 mb-2">Arrastra y suelta archivos aquí</p>
+                                    <p class="text-gray-500 text-sm mb-3">o</p>
+                                    <label class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded cursor-pointer">
+                                        Seleccionar archivos
+                                        <input type="file" class="hidden" id="fileInput" accept=".dcm,.jpg,.png,.mp4,.avi,.mov" multiple>
+                                    </label>
+                                    <p class="text-xs text-gray-500 mt-3">Formatos aceptados: DICOM, JPG, PNG, MP4, AVI, MOV</p>
+                                </div>
+                                
+                                <div id="uploadProgress" class="mt-4 hidden">
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-sm font-medium text-gray-700">Subiendo archivos...</span>
+                                        <span class="text-sm font-medium text-gray-700">75%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-indigo-600 h-2 rounded-full" style="width: 75%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-6">
+                                    <h4 class="font-medium text-gray-700 mb-2">Archivos seleccionados</h4>
+                                    <div class="bg-gray-50 rounded-lg p-3 max-h-60 overflow-y-auto">
+                                        <div class="space-y-2">
+                                            <div class="flex items-center justify-between bg-white p-2 rounded">
+                                                <div class="flex items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+                                                    </svg>
+                                                    <span class="text-sm">RM_Cerebral_Serie1.dcm</span>
+                                                </div>
+                                                <button class="text-red-500 hover:text-red-700">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="flex items-center justify-between bg-white p-2 rounded">
+                                                <div class="flex items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+                                                    </svg>
+                                                    <span class="text-sm">RM_Cerebral_Serie2.dcm</span>
+                                                </div>
+                                                <button class="text-red-500 hover:text-red-700">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="flex items-center justify-between bg-white p-2 rounded">
+                                                <div class="flex items-center">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                    <span class="text-sm">RM_Cerebral_Video.mp4</span>
+                                                </div>
+                                                <button class="text-red-500 hover:text-red-700">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-medium text-gray-700 mb-2">Información del estudio</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de estudio:</label>
+                                        <select class="w-full p-2 border rounded">
+                                            <option>Resonancia Magnética</option>
+                                            <option>Tomografía Computarizada</option>
+                                            <option>Ultrasonido</option>
+                                            <option>Radiografía</option>
+                                            <option>PET-CT</option>
+                                            <option>Otro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Región anatómica:</label>
+                                        <select class="w-full p-2 border rounded">
+                                            <option>Cerebro</option>
+                                            <option>Tórax</option>
+                                            <option>Abdomen</option>
+                                            <option>Pelvis</option>
+                                            <option>Columna</option>
+                                            <option>Extremidades</option>
+                                            <option>Otro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Fecha del estudio:</label>
+                                        <input type="date" class="w-full p-2 border rounded">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Centro de diagnóstico:</label>
+                                        <input type="text" class="w-full p-2 border rounded" placeholder="Nombre del centro">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Médico solicitante:</label>
+                                        <input type="text" class="w-full p-2 border rounded" placeholder="Nombre del médico">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Notas adicionales:</label>
+                                        <textarea class="w-full p-2 border rounded" rows="3" placeholder="Observaciones o información adicional"></textarea>
+                                    </div>
+                                    
+                                    <div class="pt-2">
+                                        <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded">
+                                            Cargar estudio
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div><script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'999689d440c96f64',t:'MTc2MjI4NDc1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>

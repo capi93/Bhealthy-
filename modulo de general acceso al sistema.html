@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHealthy te conceta con los más importante</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        .login-container {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-field {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+        
+        .input-field:focus + .input-icon {
+            color: #3b82f6;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .access-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .access-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #3b82f6;
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .medical-pattern {
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.15) 0%, transparent 50%);
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .success-checkmark {
+            animation: checkmark 0.6s ease-in-out;
+        }
+        
+        @keyframes checkmark {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .error-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        
+        .biometric-scanner {
+            background: radial-gradient(circle, #3b82f6 0%, #1e40af 100%);
+            animation: scan 2s ease-in-out infinite;
+        }
+        
+        @keyframes scan {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 20px rgba(59, 130, 246, 0);
+            }
+        }
+        
+        .qr-scanner {
+            border: 3px solid #10b981;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .qr-scanner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.4), transparent);
+            animation: qrScan 2s linear infinite;
+        }
+        
+        @keyframes qrScan {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab-button.active {
+            border-bottom-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        .tab-button:hover {
+            color: #3b82f6;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="medical-pattern"><!-- Notificación -->
+  <div id="notification" class="notification">
+   <div class="bg-white rounded-lg shadow-lg p-4 border-l-4 border-green-500">
+    <div class="flex items-center">
+     <div class="flex-shrink-0">
+      <svg class="h-5 w-5 text-green-400" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+      </svg>
+     </div>
+     <div class="ml-3">
+      <p class="text-sm font-medium text-gray-900" id="notificationMessage">Acceso autorizado correctamente</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="min-h-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+   <div class="max-w-md w-full space-y-8"><!-- Header -->
+    <div class="text-center">
+     <div class="mx-auto h-16 w-16 bg-white rounded-full flex items-center justify-center shadow-lg mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+     </div>
+     <h2 class="text-3xl font-bold text-white mb-2" id="systemTitle">BHealthy </h2>
+     <p class="text-blue-100" id="welcomeMessage">Bienvenido te concectamos con lo más importante{</p>
+    </div><!-- Contenedor principal -->
+    <div class="login-container rounded-2xl p-8 slide-in"><!-- Pestañas de navegación -->
+     <div class="flex justify-center mb-6">
+      <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg"><button class="tab-button active px-4 py-2 text-sm font-medium rounded-md" data-tab="credentials"> Credenciales </button> <button class="tab-button px-4 py-2 text-sm font-medium rounded-md" data-tab="biometric"> Biométrico </button> <button class="tab-button px-4 py-2 text-sm font-medium rounded-md" data-tab="qr"> Código QR </button>
+      </div>
+     </div><!-- Contenido de las pestañas --> <!-- Acceso por credenciales -->
+     <div id="credentials" class="tab-content active">
+      <form id="loginForm" class="space-y-6">
+       <div><label for="userType" class="block text-sm font-medium text-gray-700 mb-2">Tipo de Usuario</label> <select id="userType" class="input-field w-full pl-10 pr-3 py-3 rounded-lg focus:outline-none"> <option value="">Selecciona tu tipo de usuario</option> <option value="medico">Médico</option> <option value="enfermero">Enfermero/a</option> <option value="paramedico">Paramédico</option> <option value="administrativo">Personal Administrativo</option> <option value="paciente">Paciente</option> </select>
+        <svg xmlns="http://www.w3.org/2000/svg" class="input-icon h-5 w-5" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+       </div>
+       <div class="input-group"><input id="userId" type="text" class="input-field w-full pl-10 pr-3 py-3 rounded-lg focus:outline-none" placeholder="ID de Usuario o Cédula Profesional" required>
+        <svg xmlns="http://www.w3.org/2000/svg" class="input-icon h-5 w-5" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+        </svg>
+       </div>
+       <div class="input-group"><input id="password" type="password" class="input-field w-full pl-10 pr-12 py-3 rounded-lg focus:outline-none" placeholder="Contraseña" required>
+        <svg xmlns="http://www.w3.org/2000/svg" class="input-icon h-5 w-5" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg><button type="button" id="togglePassword" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+         </svg></button>
+       </div>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center"><input id="rememberMe" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"> <label for="rememberMe" class="ml-2 block text-sm text-gray-700"> Recordar sesión </label>
+        </div>
+        <div class="text-sm"><a href="#" class="font-medium text-blue-600 hover:text-blue-500"> ¿Olvidaste tu contraseña? </a>
+        </div>
+       </div><button type="submit" class="btn-primary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" id="loginBtn"> <span id="loginBtnText">Iniciar Sesión</span>
+        <div id="loginSpinner" class="loading-spinner ml-2 hidden"></div></button>
+      </form>
+     </div><!-- Acceso biométrico -->
+     <div id="biometric" class="tab-content">
+      <div class="text-center space-y-6">
+       <div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Acceso Biométrico</h3>
+        <p class="text-sm text-gray-600">Coloca tu dedo en el sensor o mira a la cámara</p>
+       </div>
+       <div class="flex justify-center space-x-8"><!-- Scanner de huella -->
+        <div class="text-center">
+         <div class="biometric-scanner w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer" id="fingerprintScanner">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+          </svg>
+         </div>
+         <p class="text-xs text-gray-600">Huella Digital</p>
+        </div><!-- Scanner facial -->
+        <div class="text-center">
+         <div class="biometric-scanner w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-3 cursor-pointer" id="faceScanner">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+         </div>
+         <p class="text-xs text-gray-600">Reconocimiento Facial</p>
+        </div>
+       </div>
+       <div id="biometricStatus" class="text-sm text-gray-600">
+        Selecciona un método de autenticación biométrica
+       </div><button class="btn-secondary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none" id="biometricBtn"> <span id="biometricBtnText">Activar Scanner</span>
+        <div id="biometricSpinner" class="loading-spinner ml-2 hidden"></div></button>
+      </div>
+     </div><!-- Acceso por código QR -->
+     <div id="qr" class="tab-content">
+      <div class="text-center space-y-6">
+       <div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Código QR</h3>
+        <p class="text-sm text-gray-600">Escanea el código QR con tu dispositivo móvil</p>
+       </div>
+       <div class="flex justify-center">
+        <div class="qr-scanner w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center cursor-pointer" id="qrScanner">
+         <div class="text-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-gray-400 mx-auto mb-2" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <p class="text-sm text-gray-600">Haz clic para generar código QR</p>
+         </div>
+        </div>
+       </div>
+       <div id="qrStatus" class="text-sm text-gray-600">
+        Código QR no generado
+       </div><button class="btn-secondary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none" id="qrBtn"> <span id="qrBtnText">Generar Código QR</span>
+        <div id="qrSpinner" class="loading-spinner ml-2 hidden"></div></button>
+      </div>
+     </div><!-- Enlaces adicionales -->
+     <div class="mt-6 text-center space-y-2">
+      <p class="text-sm text-gray-600">¿No tienes cuenta? <a href="#" class="font-medium text-blue-600 hover:text-blue-500">Solicitar acceso</a></p>
+      <p class="text-sm text-gray-600"><a href="#" class="font-medium text-blue-600 hover:text-blue-500">Centro de ayuda</a></p>
+     </div>
+    </div><!-- Footer -->
+    <div class="text-center">
+     <p class="text-sm text-blue-100" id="footerText">© 2023 Sistema de Salud. Todos los derechos reservados.</p>
+     <div class="flex justify-center items-center mt-2 space-x-4">
+      <div class="flex items-center">
+       <div class="pulse-dot w-2 h-2 bg-green-400 rounded-full mr-2"></div><span class="text-xs text-blue-100">Sistema Operativo</span>
+      </div>
+      <div class="flex items-center">
+       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-100 mr-1" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+       </svg><span class="text-xs text-blue-100">Conexión Segura</span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuración por defecto
+        const defaultConfig = {
+            system_title: "BHealthy te conecta con lo más importante",
+            welcome_message: "Bienvenido a la plataforma integral de salud",
+            footer_text: "© 2023 Sistema de Salud. Todos los derechos reservados."
+        };
+
+        // Función para actualizar la UI basada en la configuración
+        async function onConfigChange(config) {
+            const systemTitle = config.system_title || defaultConfig.system_title;
+            const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+            const footerText = config.footer_text || defaultConfig.footer_text;
+
+            document.getElementById('systemTitle').textContent = systemTitle;
+            document.getElementById('welcomeMessage').textContent = welcomeMessage;
+            document.getElementById('footerText').textContent = footerText;
+        }
+
+        // Función para mapear a capacidades
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        // Función para mapear a valores del panel de edición
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["system_title", config.system_title || defaultConfig.system_title],
+                ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                ["footer_text", config.footer_text || defaultConfig.footer_text]
+            ]);
+        }
+
+        // Inicializar SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cambio entre pestañas
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Desactivar todas las pestañas
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Activar la pestaña seleccionada
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+
+            // Mostrar/ocultar contraseña
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordField = document.getElementById('password');
+
+            togglePassword.addEventListener('click', function() {
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+                
+                // Cambiar icono
+                const icon = this.querySelector('svg');
+                if (type === 'text') {
+                    icon.innerHTML = `
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                    `;
+                } else {
+                    icon.innerHTML = `
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    `;
+                }
+            });
+
+            // Función para mostrar notificación
+            function showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                const messageElement = document.getElementById('notificationMessage');
+                
+                messageElement.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+
+            // Manejo del formulario de login
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const loginBtnText = document.getElementById('loginBtnText');
+            const loginSpinner = document.getElementById('loginSpinner');
+
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const userType = document.getElementById('userType').value;
+                const userId = document.getElementById('userId').value;
+                const password = document.getElementById('password').value;
+
+                if (!userType) {
+                    showNotification('Por favor selecciona tu tipo de usuario', 'error');
+                    document.getElementById('userType').classList.add('error-shake');
+                    setTimeout(() => {
+                        document.getElementById('userType').classList.remove('error-shake');
+                    }, 500);
+                    return;
+                }
+
+                // Simular proceso de autenticación
+                loginBtn.disabled = true;
+                loginBtnText.textContent = 'Verificando...';
+                loginSpinner.classList.remove('hidden');
+
+                setTimeout(() => {
+                    loginBtn.disabled = false;
+                    loginBtnText.textContent = 'Iniciar Sesión';
+                    loginSpinner.classList.add('hidden');
+                    
+                    // Simular éxito
+                    showNotification(`Acceso autorizado como ${userType}`, 'success');
+                    
+                    // Aquí se redirigiría al dashboard
+                    setTimeout(() => {
+                        showNotification('Redirigiendo al panel principal...', 'info');
+                    }, 1500);
+                }, 2000);
+            });
+
+            // Acceso biométrico
+            const fingerprintScanner = document.getElementById('fingerprintScanner');
+            const faceScanner = document.getElementById('faceScanner');
+            const biometricStatus = document.getElementById('biometricStatus');
+            const biometricBtn = document.getElementById('biometricBtn');
+            const biometricBtnText = document.getElementById('biometricBtnText');
+            const biometricSpinner = document.getElementById('biometricSpinner');
+
+            let selectedBiometric = null;
+
+            fingerprintScanner.addEventListener('click', function() {
+                selectedBiometric = 'fingerprint';
+                biometricStatus.textContent = 'Huella digital seleccionada - Listo para escanear';
+                biometricBtnText.textContent = 'Escanear Huella';
+            });
+
+            faceScanner.addEventListener('click', function() {
+                selectedBiometric = 'face';
+                biometricStatus.textContent = 'Reconocimiento facial seleccionado - Listo para escanear';
+                biometricBtnText.textContent = 'Iniciar Reconocimiento';
+            });
+
+            biometricBtn.addEventListener('click', function() {
+                if (!selectedBiometric) {
+                    showNotification('Por favor selecciona un método biométrico', 'error');
+                    return;
+                }
+
+                this.disabled = true;
+                biometricBtnText.textContent = 'Escaneando...';
+                biometricSpinner.classList.remove('hidden');
+
+                const method = selectedBiometric === 'fingerprint' ? 'huella digital' : 'reconocimiento facial';
+                biometricStatus.textContent = `Procesando ${method}...`;
+
+                setTimeout(() => {
+                    this.disabled = false;
+                    biometricBtnText.textContent = 'Activar Scanner';
+                    biometricSpinner.classList.add('hidden');
+                    biometricStatus.textContent = `${method} verificado correctamente`;
+                    
+                    showNotification(`Acceso autorizado por ${method}`, 'success');
+                }, 3000);
+            });
+
+            // Código QR
+            const qrScanner = document.getElementById('qrScanner');
+            const qrStatus = document.getElementById('qrStatus');
+            const qrBtn = document.getElementById('qrBtn');
+            const qrBtnText = document.getElementById('qrBtnText');
+            const qrSpinner = document.getElementById('qrSpinner');
+
+            let qrGenerated = false;
+
+            qrScanner.addEventListener('click', function() {
+                if (!qrGenerated) {
+                    generateQR();
+                }
+            });
+
+            qrBtn.addEventListener('click', function() {
+                generateQR();
+            });
+
+            function generateQR() {
+                qrBtn.disabled = true;
+                qrBtnText.textContent = 'Generando...';
+                qrSpinner.classList.remove('hidden');
+                qrStatus.textContent = 'Generando código QR...';
+
+                setTimeout(() => {
+                    qrBtn.disabled = false;
+                    qrBtnText.textContent = 'Código Generado';
+                    qrSpinner.classList.add('hidden');
+                    qrGenerated = true;
+                    
+                    // Simular código QR generado
+                    qrScanner.innerHTML = `
+                        <div class="text-center">
+                            <div class="bg-white p-4 rounded-lg shadow-inner">
+                                <div class="grid grid-cols-8 gap-1">
+                                    ${Array.from({length: 64}, () => 
+                                        `<div class="w-2 h-2 ${Math.random() > 0.5 ? 'bg-black' : 'bg-white'}"></div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-600 mt-2">Código válido por 5 minutos</p>
+                        </div>
+                    `;
+                    
+                    qrStatus.textContent = 'Código QR generado - Escanea con tu dispositivo móvil';
+                    showNotification('Código QR generado correctamente', 'success');
+                    
+                    // Simular expiración del código
+                    setTimeout(() => {
+                        qrStatus.textContent = 'Código QR expirado - Genera uno nuevo';
+                        qrGenerated = false;
+                        qrBtnText.textContent = 'Generar Nuevo Código';
+                    }, 30000); // 30 segundos para demo
+                }, 2000);
+            }
+
+            // Aplicar configuración inicial
+            onConfigChange(defaultConfig);
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9991a4afe6d04774',t:'MTc2MjIzMzQyOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

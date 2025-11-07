@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultrasonido Obstétrico - 28 Semanas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+            min-height: 100%;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        .ultrasound-screen {
+            background: #000000;
+            border: 4px solid #374151;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 0; opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        .fetal-outline {
+            stroke: #00ff00;
+            stroke-width: 2;
+            fill: none;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 3px #00ff00);
+        }
+        
+        .measurement-line {
+            stroke: #ffff00;
+            stroke-width: 1;
+            stroke-dasharray: 3,3;
+        }
+        
+        .measurement-text {
+            fill: #ffff00;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .noise-dot {
+            fill: #00ff00;
+            opacity: 0.1;
+            animation: flicker 0.5s infinite alternate;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.05; }
+            100% { opacity: 0.15; }
+        }
+        
+        .control-panel {
+            background: linear-gradient(145deg, #374151, #4b5563);
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .control-button {
+            background: linear-gradient(145deg, #6b7280, #9ca3af);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .control-button:hover {
+            background: linear-gradient(145deg, #9ca3af, #d1d5db);
+            transform: translateY(-1px);
+        }
+        
+        .control-button:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .control-button.playing {
+            background: linear-gradient(145deg, #10b981, #059669);
+        }
+        
+        .measurement-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .percentile-bar {
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .percentile-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .info-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .pulse-indicator {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        
+        .growth-chart {
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-normal { background: #10b981; }
+        .status-warning { background: #f59e0b; }
+        .status-critical { background: #ef4444; }
+        
+        .heartbeat-line {
+            stroke: #ef4444;
+            stroke-width: 2;
+            fill: none;
+            animation: heartbeat 1s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .medical-header {
+            background: linear-gradient(135deg, #1e40af, #3730a3);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .time-display {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #00ff00;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .capture-flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.1s;
+        }
+        
+        .capture-flash.active {
+            opacity: 0.8;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="min-h-full p-4"><!-- Header Médico -->
+   <div class="medical-header mb-6">
+    <div class="flex justify-between items-center">
+     <div>
+      <h1 class="text-2xl font-bold">ULTRASONIDO OBSTÉTRICO</h1>
+      <p class="text-blue-100">Evaluación Fetal - 28 Semanas de Gestación</p>
+     </div>
+     <div class="text-right">
+      <div class="time-display mb-2" id="currentTime">
+       15:42:33
+      </div>
+      <div class="text-sm"><span class="status-indicator status-normal"></span> Sistema Operativo
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"><!-- Panel Principal de Ultrasonido -->
+    <div class="lg:col-span-2">
+     <div class="info-panel p-6"><!-- Información del Paciente -->
+      <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+       <div class="grid grid-cols-2 gap-4 text-sm">
+        <div><strong>Paciente:</strong> <span id="patientName">María González</span><br><strong>Edad:</strong> 28 años<br><strong>Fecha:</strong> <span id="studyDate">15 de Noviembre, 2023</span>
+        </div>
+        <div><strong>Médico:</strong> <span id="doctorName">Dr. Carlos Mendoza</span><br><strong>Hospital:</strong> <span id="clinicName">Hospital Materno Infantil</span><br><strong>Estudio:</strong> US-2023-001547
+        </div>
+       </div>
+      </div><!-- Pantalla de Ultrasonido -->
+      <div class="ultrasound-screen mb-4 relative" style="height: 400px;">
+       <canvas id="ultrasoundCanvas" width="600" height="400" class="w-full h-full"></canvas>
+       <div class="scan-line"></div>
+       <div class="capture-flash" id="captureFlash"></div><!-- Información superpuesta -->
+       <div class="absolute top-4 left-4 text-green-400 text-xs font-mono">
+        <div>
+         FREQ: 3.5 MHz
+        </div>
+        <div>
+         GAIN: 65%
+        </div>
+        <div>
+         DEPTH: 12 cm
+        </div>
+       </div>
+       <div class="absolute top-4 right-4 text-green-400 text-xs font-mono">
+        <div>
+         28+3 SEMANAS
+        </div>
+        <div>
+         FETO ÚNICO
+        </div>
+        <div>
+         PRESENTACIÓN CEFÁLICA
+        </div>
+       </div>
+       <div class="absolute bottom-4 left-4 text-yellow-400 text-xs font-mono">
+        <div>
+         DBP: 7.2 cm
+        </div>
+        <div>
+         CC: 26.8 cm
+        </div>
+       </div>
+      </div><!-- Controles de Reproducción -->
+      <div class="control-panel p-4 mb-6">
+       <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3"><button id="playPauseBtn" class="control-button px-4 py-2 flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h1m4 0h1m6-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg> Play </button> <button id="stopBtn" class="control-button px-4 py-2 flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg> Stop </button> <button id="captureBtn" class="control-button px-4 py-2 flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg> Capturar </button>
+        </div>
+        <div class="flex items-center space-x-3"><span class="text-white text-sm">Tiempo:</span> <input type="range" id="timeSlider" min="0" max="100" value="0" class="w-32"> <span class="text-white text-sm font-mono">00:00</span>
+        </div>
+       </div>
+      </div><!-- Gráfica de Crecimiento -->
+      <div class="bg-white p-4 rounded-lg">
+       <h3 class="text-lg font-semibold mb-3 text-gray-800">Curva de Crecimiento Fetal</h3>
+       <canvas id="growthChart" width="500" height="200" class="growth-chart w-full"></canvas>
+       <div class="flex justify-center mt-3 space-x-6 text-sm">
+        <div class="flex items-center">
+         <div class="w-4 h-1 bg-purple-500 mr-2"></div><span>DBP (cm)</span>
+        </div>
+        <div class="flex items-center">
+         <div class="w-4 h-1 bg-blue-500 mr-2"></div><span>CC (cm)</span>
+        </div>
+        <div class="flex items-center">
+         <div class="w-4 h-1 bg-green-500 mr-2"></div><span>Peso (hg)</span>
+        </div>
+        <div class="flex items-center">
+         <div class="w-4 h-1 bg-gray-400 border-dashed border mr-2"></div><span>Percentil 50</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Panel de Información -->
+    <div class="space-y-6"><!-- Mediciones Biométricas -->
+     <div class="info-panel p-6">
+      <h3 class="text-lg font-semibold mb-4 text-gray-800">Mediciones Biométricas</h3>
+      <div class="space-y-4">
+       <div class="measurement-card p-4">
+        <div class="flex justify-between items-center mb-2"><span class="font-medium text-gray-700">DBP (Diámetro Biparietal)</span> <span class="text-xl font-bold text-blue-600">7.2 cm</span>
+        </div>
+        <div class="percentile-bar mb-1">
+         <div class="percentile-fill" style="width: 85%"></div>
+        </div>
+        <div class="text-sm text-gray-600">
+         Percentil 85 - Normal
+        </div>
+       </div>
+       <div class="measurement-card p-4">
+        <div class="flex justify-between items-center mb-2"><span class="font-medium text-gray-700">CC (Circunferencia Cefálica)</span> <span class="text-xl font-bold text-blue-600">26.8 cm</span>
+        </div>
+        <div class="percentile-bar mb-1">
+         <div class="percentile-fill" style="width: 82%"></div>
+        </div>
+        <div class="text-sm text-gray-600">
+         Percentil 82 - Normal
+        </div>
+       </div>
+       <div class="measurement-card p-4">
+        <div class="flex justify-between items-center mb-2"><span class="font-medium text-gray-700">LF (Longitud del Fémur)</span> <span class="text-xl font-bold text-blue-600">5.1 cm</span>
+        </div>
+        <div class="percentile-bar mb-1">
+         <div class="percentile-fill" style="width: 80%"></div>
+        </div>
+        <div class="text-sm text-gray-600">
+         Percentil 80 - Normal
+        </div>
+       </div>
+       <div class="measurement-card p-4 border-l-green-500">
+        <div class="flex justify-between items-center mb-2"><span class="font-medium text-gray-700">Peso Estimado</span> <span class="text-xl font-bold text-green-600">1,250 g</span>
+        </div>
+        <div class="percentile-bar mb-1">
+         <div class="percentile-fill" style="width: 78%"></div>
+        </div>
+        <div class="text-sm text-gray-600">
+         Percentil 78 - Adecuado
+        </div>
+       </div>
+      </div>
+     </div><!-- Estado Fetal -->
+     <div class="info-panel p-6">
+      <h3 class="text-lg font-semibold mb-4 text-gray-800">Estado Fetal</h3>
+      <div class="space-y-3">
+       <div class="flex justify-between items-center"><span class="text-gray-700">Edad Gestacional:</span> <span class="font-semibold">28 semanas + 3 días</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-gray-700">Frecuencia Cardíaca:</span> <span class="font-semibold pulse-indicator text-red-600">142 lpm</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-gray-700">Presentación:</span> <span class="font-semibold">Cefálica</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-gray-700">Placenta:</span> <span class="font-semibold">Anterior, Grado I</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-gray-700">Líquido Amniótico:</span> <span class="font-semibold text-green-600">Normal</span>
+       </div>
+       <div class="flex justify-between items-center"><span class="text-gray-700">Movimientos Fetales:</span> <span class="font-semibold text-green-600">Presentes</span>
+       </div>
+      </div>
+     </div><!-- Reporte Médico -->
+     <div class="info-panel p-6">
+      <h3 class="text-lg font-semibold mb-4 text-gray-800">Reporte Médico</h3>
+      <div class="text-sm text-gray-700 space-y-2">
+       <p><strong>HALLAZGOS:</strong></p>
+       <p>Feto único en presentación cefálica. Biometría fetal acorde con edad gestacional de 28 semanas. Anatomía fetal sin alteraciones evidentes.</p>
+       <p><strong>CONCLUSIÓN:</strong></p>
+       <p>Embarazo de 28+3 semanas con crecimiento fetal adecuado. Peso estimado de 1,250g (percentil 78). Se recomienda seguimiento rutinario.</p>
+       <p><strong>PRÓXIMO CONTROL:</strong></p>
+       <p>4 semanas (32 semanas de gestación)</p>
+      </div>
+     </div><!-- Botones de Acción -->
+     <div class="space-y-3"><button id="saveUltrasoundBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+       </svg> Guardar Estudio </button> <button id="printReportBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewbox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+       </svg> Imprimir Reporte </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuración por defecto
+        const defaultConfig = {
+            patient_name: "María González",
+            doctor_name: "Dr. Carlos Mendoza",
+            clinic_name: "Hospital Materno Infantil",
+            study_date: "15 de Noviembre, 2023"
+        };
+
+        // Función para actualizar la UI basada en la configuración
+        async function onConfigChange(config) {
+            const patientName = config.patient_name || defaultConfig.patient_name;
+            const doctorName = config.doctor_name || defaultConfig.doctor_name;
+            const clinicName = config.clinic_name || defaultConfig.clinic_name;
+            const studyDate = config.study_date || defaultConfig.study_date;
+
+            document.getElementById('patientName').textContent = patientName;
+            document.getElementById('doctorName').textContent = doctorName;
+            document.getElementById('clinicName').textContent = clinicName;
+            document.getElementById('studyDate').textContent = studyDate;
+        }
+
+        // Función para mapear a capacidades
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        // Función para mapear a valores del panel de edición
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["patient_name", config.patient_name || defaultConfig.patient_name],
+                ["doctor_name", config.doctor_name || defaultConfig.doctor_name],
+                ["clinic_name", config.clinic_name || defaultConfig.clinic_name],
+                ["study_date", config.study_date || defaultConfig.study_date]
+            ]);
+        }
+
+        // Inicializar SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Actualizar reloj
+            function updateTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('es-ES', { hour12: false });
+                document.getElementById('currentTime').textContent = timeString;
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            // Inicializar ultrasonido
+            initializeUltrasound();
+            
+            // Aplicar configuración inicial
+            onConfigChange(defaultConfig);
+        });
+        
+        // Funciones del ultrasonido
+        function initializeUltrasound() {
+            const canvas = document.getElementById('ultrasoundCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            let animationId;
+            let isPlaying = false;
+            let currentFrame = 0;
+            const totalFrames = 150;
+            
+            // Dibujar simulación de ultrasonido
+            function drawUltrasound() {
+                // Limpiar canvas
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Agregar ruido de fondo
+                for (let i = 0; i < 300; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const intensity = Math.random() * 0.15;
+                    ctx.fillStyle = `rgba(0, 255, 0, ${intensity})`;
+                    ctx.fillRect(x, y, 1, 1);
+                }
+                
+                // Dibujar contorno fetal
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const breathingOffset = Math.sin(currentFrame * 0.08) * 3;
+                const heartbeatOffset = Math.sin(currentFrame * 0.3) * 1;
+                
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.9;
+                
+                // Cabeza fetal (más detallada)
+                const headRadius = 85 + breathingOffset;
+                ctx.beginPath();
+                ctx.ellipse(centerX, centerY - 30, headRadius, headRadius * 0.85, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // Estructura craneal interna
+                ctx.globalAlpha = 0.6;
+                ctx.beginPath();
+                ctx.ellipse(centerX, centerY - 35, headRadius * 0.7, headRadius * 0.6, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // Línea media cerebral
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY - 30 - headRadius * 0.6);
+                ctx.lineTo(centerX, centerY - 30 + headRadius * 0.6);
+                ctx.stroke();
+                
+                ctx.globalAlpha = 0.8;
+                
+                // Perfil facial más detallado
+                ctx.beginPath();
+                // Frente
+                ctx.moveTo(centerX + 20, centerY - 60);
+                ctx.lineTo(centerX + 45, centerY - 40);
+                // Nariz
+                ctx.lineTo(centerX + 50, centerY - 20);
+                ctx.lineTo(centerX + 48, centerY - 10);
+                // Labios
+                ctx.lineTo(centerX + 45, centerY - 5);
+                ctx.lineTo(centerX + 42, centerY);
+                // Mentón
+                ctx.lineTo(centerX + 35, centerY + 10);
+                ctx.stroke();
+                
+                // Órbitas oculares
+                ctx.beginPath();
+                ctx.ellipse(centerX + 25, centerY - 35, 8, 6, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // Cuerpo fetal
+                ctx.beginPath();
+                ctx.ellipse(centerX - 10, centerY + 70 + breathingOffset, 70, 45, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // Columna vertebral
+                ctx.beginPath();
+                ctx.moveTo(centerX - 60, centerY + 40);
+                ctx.quadraticCurveTo(centerX - 15, centerY + 60, centerX - 10, centerY + 110);
+                ctx.stroke();
+                
+                // Extremidades superiores
+                ctx.beginPath();
+                ctx.moveTo(centerX - 50, centerY + 50);
+                ctx.lineTo(centerX - 80, centerY + 70 + heartbeatOffset);
+                ctx.lineTo(centerX - 90, centerY + 90);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX + 30, centerY + 50);
+                ctx.lineTo(centerX + 60, centerY + 75 + heartbeatOffset);
+                ctx.lineTo(centerX + 70, centerY + 95);
+                ctx.stroke();
+                
+                // Extremidades inferiores
+                ctx.beginPath();
+                ctx.moveTo(centerX - 30, centerY + 100);
+                ctx.lineTo(centerX - 45, centerY + 140);
+                ctx.lineTo(centerX - 40, centerY + 170);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX + 10, centerY + 100);
+                ctx.lineTo(centerX + 25, centerY + 140);
+                ctx.lineTo(centerX + 30, centerY + 170);
+                ctx.stroke();
+                
+                // Líneas de medición DBP
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                
+                const dbpY = centerY - 30;
+                const dbpLeft = centerX - headRadius;
+                const dbpRight = centerX + headRadius;
+                
+                ctx.beginPath();
+                ctx.moveTo(dbpLeft, dbpY);
+                ctx.lineTo(dbpRight, dbpY);
+                ctx.stroke();
+                
+                // Marcadores de medición
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(dbpLeft, dbpY - 5);
+                ctx.lineTo(dbpLeft, dbpY + 5);
+                ctx.moveTo(dbpRight, dbpY - 5);
+                ctx.lineTo(dbpRight, dbpY + 5);
+                ctx.stroke();
+                
+                // Líneas de medición CC (circunferencia cefálica)
+                ctx.strokeStyle = '#ffff00';
+                ctx.setLineDash([2, 4]);
+                ctx.beginPath();
+                ctx.ellipse(centerX, centerY - 30, headRadius + 5, (headRadius * 0.85) + 5, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Simulación de movimiento fetal
+                if (currentFrame % 60 === 0) {
+                    // Pequeño movimiento cada 60 frames
+                    ctx.globalAlpha = 0.4;
+                    ctx.strokeStyle = '#00ff00';
+                    ctx.beginPath();
+                    ctx.ellipse(centerX + 5, centerY + 75, 15, 10, 0, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+                
+                ctx.globalAlpha = 1;
+                
+                if (isPlaying) {
+                    currentFrame = (currentFrame + 1) % totalFrames;
+                    animationId = requestAnimationFrame(drawUltrasound);
+                    
+                    // Actualizar slider
+                    const timeSlider = document.getElementById('timeSlider');
+                    timeSlider.value = (currentFrame / totalFrames) * 100;
+                }
+            }
+            
+            // Controles de reproducción
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const timeSlider = document.getElementById('timeSlider');
+            const captureBtn = document.getElementById('captureBtn');
+            
+            playPauseBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    isPlaying = false;
+                    cancelAnimationFrame(animationId);
+                    this.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h1m4 0h1m6-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Play
+                    `;
+                    this.classList.remove('playing');
+                } else {
+                    isPlaying = true;
+                    drawUltrasound();
+                    this.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Pausa
+                    `;
+                    this.classList.add('playing');
+                }
+            });
+            
+            stopBtn.addEventListener('click', function() {
+                isPlaying = false;
+                cancelAnimationFrame(animationId);
+                currentFrame = 0;
+                timeSlider.value = 0;
+                drawUltrasound();
+                playPauseBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h1m4 0h1m6-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Play
+                `;
+                playPauseBtn.classList.remove('playing');
+            });
+            
+            timeSlider.addEventListener('input', function() {
+                currentFrame = Math.floor((this.value / 100) * totalFrames);
+                drawUltrasound();
+            });
+            
+            captureBtn.addEventListener('click', function() {
+                // Efecto de flash
+                const flash = document.getElementById('captureFlash');
+                flash.classList.add('active');
+                setTimeout(() => {
+                    flash.classList.remove('active');
+                }, 100);
+                
+                // Simular captura
+                this.classList.add('animate-pulse');
+                setTimeout(() => {
+                    this.classList.remove('animate-pulse');
+                    // Mostrar mensaje de confirmación
+                    const notification = document.createElement('div');
+                    notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                    notification.textContent = 'Imagen capturada y guardada';
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                }, 200);
+            });
+            
+            // Dibujar gráfica de crecimiento
+            const growthCanvas = document.getElementById('growthChart');
+            if (growthCanvas) {
+                const growthCtx = growthCanvas.getContext('2d');
+                drawGrowthChart(growthCtx, growthCanvas.width, growthCanvas.height);
+            }
+            
+            // Dibujar frame inicial
+            drawUltrasound();
+        }
+        
+        function drawGrowthChart(ctx, width, height) {
+            const padding = 50;
+            const chartWidth = width - 2 * padding;
+            const chartHeight = height - 2 * padding;
+            
+            // Limpiar canvas
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Dibujar ejes
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 2;
+            
+            // Eje X (semanas)
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+            
+            // Eje Y
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.stroke();
+            
+            // Líneas de cuadrícula
+            ctx.strokeStyle = '#f3f4f6';
+            ctx.lineWidth = 1;
+            
+            for (let i = 1; i <= 5; i++) {
+                const x = padding + (i / 5) * chartWidth;
+                const y = padding + (i / 5) * chartHeight;
+                
+                // Líneas verticales
+                ctx.beginPath();
+                ctx.moveTo(x, height - padding);
+                ctx.lineTo(x, padding);
+                ctx.stroke();
+                
+                // Líneas horizontales
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+            
+            // Etiquetas del eje X (semanas)
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            
+            const weeks = [20, 24, 28, 32, 36, 40];
+            for (let i = 0; i < weeks.length; i++) {
+                const x = padding + (i / (weeks.length - 1)) * chartWidth;
+                ctx.fillText(`${weeks[i]}w`, x, height - padding + 20);
+            }
+            
+            // Etiquetas del eje Y
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const value = i * 6; // Escala de 0 a 30
+                const y = height - padding - (i / 5) * chartHeight;
+                ctx.fillText(`${value}`, padding - 10, y + 4);
+            }
+            
+            // Datos de crecimiento simulados
+            const dataPoints = [
+                { week: 20, dbp: 4.8, cc: 18.2, weight: 3.5 },
+                { week: 22, dbp: 5.4, cc: 20.5, weight: 5.1 },
+                { week: 24, dbp: 6.1, cc: 22.8, weight: 7.2 },
+                { week: 26, dbp: 6.7, cc: 24.9, weight: 9.8 },
+                { week: 28, dbp: 7.2, cc: 26.8, weight: 12.5 }
+            ];
+            
+            // Línea de percentil 50 (referencia)
+            ctx.strokeStyle = '#d1d5db';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            for (let i = 0; i < dataPoints.length; i++) {
+                const x = padding + (i / (dataPoints.length - 1)) * chartWidth;
+                const y = height - padding - (0.5 * chartHeight);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Dibujar curvas de datos
+            const datasets = [
+                { data: dataPoints.map(p => p.dbp), color: '#8b5cf6', label: 'DBP', scale: 4 },
+                { data: dataPoints.map(p => p.cc), color: '#3b82f6', label: 'CC', scale: 15 },
+                { data: dataPoints.map(p => p.weight), color: '#10b981', label: 'Peso', scale: 8 }
+            ];
+            
+            datasets.forEach(dataset => {
+                ctx.strokeStyle = dataset.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                for (let i = 0; i < dataset.data.length; i++) {
+                    const x = padding + (i / (dataset.data.length - 1)) * chartWidth;
+                    const normalizedValue = dataset.data[i] / dataset.scale;
+                    const y = height - padding - (normalizedValue * chartHeight * 0.8);
+                    
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                
+                // Dibujar puntos
+                ctx.fillStyle = dataset.color;
+                for (let i = 0; i < dataset.data.length; i++) {
+                    const x = padding + (i / (dataset.data.length - 1)) * chartWidth;
+                    const normalizedValue = dataset.data[i] / dataset.scale;
+                    const y = height - padding - (normalizedValue * chartHeight * 0.8);
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    // Punto actual (semana 28) - más grande
+                    if (i === dataset.data.length - 1) {
+                        ctx.strokeStyle = dataset.color;
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 8, 0, 2 * Math.PI);
+                        ctx.stroke();
+                    }
+                }
+            });
+        }
+        
+        // Botones de acción del ultrasonido
+        document.addEventListener('DOMContentLoaded', function() {
+            const saveUltrasoundBtn = document.getElementById('saveUltrasoundBtn');
+            const printReportBtn = document.getElementById('printReportBtn');
+            
+            if (saveUltrasoundBtn) {
+                saveUltrasoundBtn.addEventListener('click', function() {
+                    this.disabled = true;
+                    this.innerHTML = `
+                        <div class="loading-spinner mr-2"></div>
+                        Guardando...
+                    `;
+                    
+                    setTimeout(() => {
+                        this.disabled = false;
+                        this.innerHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            Guardar Estudio
+                        `;
+                        
+                        // Mostrar notificación de éxito
+                        const notification = document.createElement('div');
+                        notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                        notification.innerHTML = `
+                            <div class="flex items-center">
+                                <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                Estudio guardado correctamente
+                            </div>
+                        `;
+                        document.body.appendChild(notification);
+                        
+                        setTimeout(() => {
+                            notification.remove();
+                        }, 4000);
+                    }, 2000);
+                });
+            }
+            
+            if (printReportBtn) {
+                printReportBtn.addEventListener('click', function() {
+                    this.disabled = true;
+                    this.innerHTML = `
+                        <div class="loading-spinner mr-2"></div>
+                        Generando...
+                    `;
+                    
+                    setTimeout(() => {
+                        this.disabled = false;
+                        this.innerHTML = `
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            Imprimir Reporte
+                        `;
+                        
+                        // Mostrar notificación
+                        const notification = document.createElement('div');
+                        notification.className = 'fixed top-4 right-4 bg-blue-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                        notification.innerHTML = `
+                            <div class="flex items-center">
+                                <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                Reporte listo para imprimir
+                            </div>
+                        `;
+                        document.body.appendChild(notification);
+                        
+                        setTimeout(() => {
+                            notification.remove();
+                        }, 4000);
+                    }, 1500);
+                });
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9996095b63d0f0a0',t:'MTc2MjI3OTQ5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

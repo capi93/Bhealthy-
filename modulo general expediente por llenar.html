@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente Clínico NOM-004</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .form-section {
+            transition: all 0.3s ease;
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
+        <header class="bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg">
+            <div class="container mx-auto px-4 py-6">
+                <h1 class="text-3xl font-bold">Expediente Clínico Electrónico</h1>
+                <p class="mt-2">Conforme a la NOM-004-SSA3-2012</p>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 py-8">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <div class="mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Progreso del Expediente</h2>
+                    <div class="w-full bg-gray-200 rounded-full h-4 mt-2">
+                        <div id="progress-bar" class="progress-bar bg-gradient-to-r from-blue-500 to-cyan-400 h-4 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="progress-text" class="text-sm text-gray-600 mt-1">0% completado</p>
+                </div>
+
+                <form id="clinical-record-form">
+                    <!-- Sección 1: Datos de Identificación -->
+                    <div id="section-1" class="form-section">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">1. Datos de Identificación del Paciente</h2>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="nombre" class="block text-sm font-medium text-gray-700 mb-1">Nombre completo*</label>
+                                    <input type="text" id="nombre" name="nombre" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                
+                                <div>
+                                    <label for="fecha_nacimiento" class="block text-sm font-medium text-gray-700 mb-1">Fecha de nacimiento*</label>
+                                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                
+                                <div>
+                                    <label for="sexo" class="block text-sm font-medium text-gray-700 mb-1">Sexo*</label>
+                                    <select id="sexo" name="sexo" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="">Seleccionar</option>
+                                        <option value="masculino">Masculino</option>
+                                        <option value="femenino">Femenino</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label for="curp" class="block text-sm font-medium text-gray-700 mb-1">CURP</label>
+                                    <input type="text" id="curp" name="curp" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                
+                                <div>
+                                    <label for="domicilio" class="block text-sm font-medium text-gray-700 mb-1">Domicilio*</label>
+                                    <input type="text" id="domicilio" name="domicilio" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                
+                                <div>
+                                    <label for="telefono" class="block text-sm font-medium text-gray-700 mb-1">Teléfono*</label>
+                                    <input type="tel" id="telefono" name="telefono" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <label for="contacto_emergencia" class="block text-sm font-medium text-gray-700 mb-1">Contacto de emergencia (nombre y teléfono)*</label>
+                                <input type="text" id="contacto_emergencia" name="contacto_emergencia" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button type="button" onclick="nextSection(1, 2)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección 2: Antecedentes Personales -->
+                    <div id="section-2" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">2. Antecedentes Personales Patológicos</h2>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Enfermedades crónicas</label>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="diabetes" name="enfermedades_cronicas" value="diabetes" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="diabetes" class="ml-2 text-sm text-gray-700">Diabetes</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="hipertension" name="enfermedades_cronicas" value="hipertension" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="hipertension" class="ml-2 text-sm text-gray-700">Hipertensión</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="cardiopatias" name="enfermedades_cronicas" value="cardiopatias" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="cardiopatias" class="ml-2 text-sm text-gray-700">Cardiopatías</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="cancer" name="enfermedades_cronicas" value="cancer" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="cancer" class="ml-2 text-sm text-gray-700">Cáncer</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="asma" name="enfermedades_cronicas" value="asma" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="asma" class="ml-2 text-sm text-gray-700">Asma</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="otras_ec" name="enfermedades_cronicas" value="otras" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="otras_ec" class="ml-2 text-sm text-gray-700">Otras</label>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2" id="otras_ec_div" style="display: none;">
+                                        <label for="otras_ec_detalle" class="block text-sm font-medium text-gray-700 mb-1">Especifique otras enfermedades crónicas</label>
+                                        <input type="text" id="otras_ec_detalle" name="otras_ec_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="cirugias" class="block text-sm font-medium text-gray-700 mb-1">Cirugías previas</label>
+                                    <textarea id="cirugias" name="cirugias" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="alergias" class="block text-sm font-medium text-gray-700 mb-1">Alergias (medicamentos, alimentos, etc.)</label>
+                                    <textarea id="alergias" name="alergias" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="medicamentos" class="block text-sm font-medium text-gray-700 mb-1">Medicamentos actuales</label>
+                                    <textarea id="medicamentos" name="medicamentos" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(2, 1)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(2, 3)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección 3: Antecedentes Familiares -->
+                    <div id="section-3" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">3. Antecedentes Familiares</h2>
+                            
+                            <div class="space-y-4">
+                                <p class="text-sm text-gray-700">Indique si algún familiar directo (padres, hermanos, abuelos) ha padecido alguna de las siguientes enfermedades:</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Diabetes</label>
+                                        <div class="flex items-center space-x-4">
+                                            <div class="flex items-center">
+                                                <input type="radio" id="diabetes_si" name="diabetes_fam" value="si" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="diabetes_si" class="ml-2 text-sm text-gray-700">Sí</label>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input type="radio" id="diabetes_no" name="diabetes_fam" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="diabetes_no" class="ml-2 text-sm text-gray-700">No</label>
+                                            </div>
+                                        </div>
+                                        <div class="mt-1" id="diabetes_fam_div" style="display: none;">
+                                            <label for="diabetes_fam_detalle" class="block text-sm font-medium text-gray-700 mb-1">¿Qué familiar?</label>
+                                            <input type="text" id="diabetes_fam_detalle" name="diabetes_fam_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Hipertensión</label>
+                                        <div class="flex items-center space-x-4">
+                                            <div class="flex items-center">
+                                                <input type="radio" id="hipertension_si" name="hipertension_fam" value="si" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="hipertension_si" class="ml-2 text-sm text-gray-700">Sí</label>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input type="radio" id="hipertension_no" name="hipertension_fam" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="hipertension_no" class="ml-2 text-sm text-gray-700">No</label>
+                                            </div>
+                                        </div>
+                                        <div class="mt-1" id="hipertension_fam_div" style="display: none;">
+                                            <label for="hipertension_fam_detalle" class="block text-sm font-medium text-gray-700 mb-1">¿Qué familiar?</label>
+                                            <input type="text" id="hipertension_fam_detalle" name="hipertension_fam_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Cáncer</label>
+                                        <div class="flex items-center space-x-4">
+                                            <div class="flex items-center">
+                                                <input type="radio" id="cancer_si" name="cancer_fam" value="si" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="cancer_si" class="ml-2 text-sm text-gray-700">Sí</label>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input type="radio" id="cancer_no" name="cancer_fam" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="cancer_no" class="ml-2 text-sm text-gray-700">No</label>
+                                            </div>
+                                        </div>
+                                        <div class="mt-1" id="cancer_fam_div" style="display: none;">
+                                            <label for="cancer_fam_detalle" class="block text-sm font-medium text-gray-700 mb-1">¿Qué familiar y tipo de cáncer?</label>
+                                            <input type="text" id="cancer_fam_detalle" name="cancer_fam_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Enfermedades cardíacas</label>
+                                        <div class="flex items-center space-x-4">
+                                            <div class="flex items-center">
+                                                <input type="radio" id="cardiacas_si" name="cardiacas_fam" value="si" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="cardiacas_si" class="ml-2 text-sm text-gray-700">Sí</label>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input type="radio" id="cardiacas_no" name="cardiacas_fam" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                                <label for="cardiacas_no" class="ml-2 text-sm text-gray-700">No</label>
+                                            </div>
+                                        </div>
+                                        <div class="mt-1" id="cardiacas_fam_div" style="display: none;">
+                                            <label for="cardiacas_fam_detalle" class="block text-sm font-medium text-gray-700 mb-1">¿Qué familiar?</label>
+                                            <input type="text" id="cardiacas_fam_detalle" name="cardiacas_fam_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="otras_enf_fam" class="block text-sm font-medium text-gray-700 mb-1">Otras enfermedades familiares relevantes</label>
+                                    <textarea id="otras_enf_fam" name="otras_enf_fam" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(3, 2)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(3, 4)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección 4: Hábitos y Estilo de Vida -->
+                    <div id="section-4" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">4. Hábitos y Estilo de Vida</h2>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Tabaquismo</label>
+                                    <div class="flex items-center space-x-4">
+                                        <div class="flex items-center">
+                                            <input type="radio" id="tabaco_si" name="tabaco" value="si" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="tabaco_si" class="ml-2 text-sm text-gray-700">Sí</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="tabaco_no" name="tabaco" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="tabaco_no" class="ml-2 text-sm text-gray-700">No</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="tabaco_ex" name="tabaco" value="ex" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="tabaco_ex" class="ml-2 text-sm text-gray-700">Ex fumador</label>
+                                        </div>
+                                    </div>
+                                    <div class="mt-1" id="tabaco_detalle_div" style="display: none;">
+                                        <label for="tabaco_detalle" class="block text-sm font-medium text-gray-700 mb-1">Cantidad (cigarrillos/día) y tiempo</label>
+                                        <input type="text" id="tabaco_detalle" name="tabaco_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Consumo de alcohol</label>
+                                    <div class="flex items-center space-x-4">
+                                        <div class="flex items-center">
+                                            <input type="radio" id="alcohol_no" name="alcohol" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="alcohol_no" class="ml-2 text-sm text-gray-700">No</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="alcohol_ocasional" name="alcohol" value="ocasional" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="alcohol_ocasional" class="ml-2 text-sm text-gray-700">Ocasional</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="alcohol_frecuente" name="alcohol" value="frecuente" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="alcohol_frecuente" class="ml-2 text-sm text-gray-700">Frecuente</label>
+                                        </div>
+                                    </div>
+                                    <div class="mt-1" id="alcohol_detalle_div" style="display: none;">
+                                        <label for="alcohol_detalle" class="block text-sm font-medium text-gray-700 mb-1">Frecuencia y cantidad</label>
+                                        <input type="text" id="alcohol_detalle" name="alcohol_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Actividad física</label>
+                                    <div class="flex items-center space-x-4">
+                                        <div class="flex items-center">
+                                            <input type="radio" id="ejercicio_no" name="ejercicio" value="no" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="ejercicio_no" class="ml-2 text-sm text-gray-700">Sedentario</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="ejercicio_leve" name="ejercicio" value="leve" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="ejercicio_leve" class="ml-2 text-sm text-gray-700">Leve</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="ejercicio_moderado" name="ejercicio" value="moderado" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="ejercicio_moderado" class="ml-2 text-sm text-gray-700">Moderado</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="radio" id="ejercicio_intenso" name="ejercicio" value="intenso" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                                            <label for="ejercicio_intenso" class="ml-2 text-sm text-gray-700">Intenso</label>
+                                        </div>
+                                    </div>
+                                    <div class="mt-1" id="ejercicio_detalle_div" style="display: none;">
+                                        <label for="ejercicio_detalle" class="block text-sm font-medium text-gray-700 mb-1">Tipo de actividad y frecuencia</label>
+                                        <input type="text" id="ejercicio_detalle" name="ejercicio_detalle" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="alimentacion" class="block text-sm font-medium text-gray-700 mb-1">Hábitos alimenticios</label>
+                                    <textarea id="alimentacion" name="alimentacion" rows="2" placeholder="Describa brevemente sus hábitos alimenticios" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(4, 3)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(4, 5)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección 5: Historia Clínica Actual -->
+                    <div id="section-5" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">5. Historia Clínica Actual</h2>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="motivo_consulta" class="block text-sm font-medium text-gray-700 mb-1">Motivo de consulta*</label>
+                                    <textarea id="motivo_consulta" name="motivo_consulta" rows="3" required placeholder="Describa el motivo principal por el que busca atención médica" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="sintomas_principales" class="block text-sm font-medium text-gray-700 mb-1">Síntomas principales*</label>
+                                    <textarea id="sintomas_principales" name="sintomas_principales" rows="3" required placeholder="Describa los síntomas que presenta (intensidad, duración, factores que los empeoran o mejoran)" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="inicio_sintomas" class="block text-sm font-medium text-gray-700 mb-1">Inicio de los síntomas*</label>
+                                    <input type="text" id="inicio_sintomas" name="inicio_sintomas" required placeholder="¿Cuándo comenzaron los síntomas?" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                
+                                <div>
+                                    <label for="tratamientos_previos" class="block text-sm font-medium text-gray-700 mb-1">Tratamientos previos para este problema</label>
+                                    <textarea id="tratamientos_previos" name="tratamientos_previos" rows="2" placeholder="¿Ha recibido algún tratamiento previo para este problema? ¿Cuál?" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(5, 4)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(5, 6)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección 6: Revisión por Sistemas -->
+                    <div id="section-6" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">6. Revisión por Sistemas</h2>
+                            <p class="text-sm text-gray-700 mb-4">Indique si presenta alguno de los siguientes síntomas:</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Sistema cardiovascular</h3>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="dolor_pecho" name="cardiovascular" value="dolor_pecho" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="dolor_pecho" class="ml-2 text-sm text-gray-700">Dolor en el pecho</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="palpitaciones" name="cardiovascular" value="palpitaciones" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="palpitaciones" class="ml-2 text-sm text-gray-700">Palpitaciones</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="edema" name="cardiovascular" value="edema" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="edema" class="ml-2 text-sm text-gray-700">Hinchazón en piernas/pies</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Sistema respiratorio</h3>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="tos" name="respiratorio" value="tos" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="tos" class="ml-2 text-sm text-gray-700">Tos</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="disnea" name="respiratorio" value="disnea" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="disnea" class="ml-2 text-sm text-gray-700">Dificultad para respirar</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="sibilancias" name="respiratorio" value="sibilancias" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="sibilancias" class="ml-2 text-sm text-gray-700">Silbidos al respirar</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Sistema digestivo</h3>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="dolor_abdominal" name="digestivo" value="dolor_abdominal" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="dolor_abdominal" class="ml-2 text-sm text-gray-700">Dolor abdominal</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="nauseas" name="digestivo" value="nauseas" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="nauseas" class="ml-2 text-sm text-gray-700">Náuseas/vómitos</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="diarrea" name="digestivo" value="diarrea" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="diarrea" class="ml-2 text-sm text-gray-700">Diarrea/estreñimiento</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Sistema neurológico</h3>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="cefalea" name="neurologico" value="cefalea" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="cefalea" class="ml-2 text-sm text-gray-700">Dolor de cabeza</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="mareos" name="neurologico" value="mareos" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="mareos" class="ml-2 text-sm text-gray-700">Mareos/vértigo</label>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="alteracion_sensibilidad" name="neurologico" value="alteracion_sensibilidad" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                            <label for="alteracion_sensibilidad" class="ml-2 text-sm text-gray-700">Alteración de sensibilidad</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <label for="otros_sintomas" class="block text-sm font-medium text-gray-700 mb-1">Otros síntomas no mencionados</label>
+                                <textarea id="otros_sintomas" name="otros_sintomas" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(6, 5)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(6, 7)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- NUEVA Sección 7: Exploración Física -->
+                    <div id="section-7" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">7. Exploración Física</h2>
+                            
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="peso" class="block text-sm font-medium text-gray-700 mb-1">Peso (kg)</label>
+                                        <input type="number" step="0.1" id="peso" name="peso" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="talla" class="block text-sm font-medium text-gray-700 mb-1">Talla (cm)</label>
+                                        <input type="number" step="0.1" id="talla" name="talla" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="imc" class="block text-sm font-medium text-gray-700 mb-1">IMC</label>
+                                        <input type="number" step="0.01" id="imc" name="imc" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" readonly>
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="temperatura" class="block text-sm font-medium text-gray-700 mb-1">Temperatura (°C)</label>
+                                        <input type="number" step="0.1" id="temperatura" name="temperatura" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="presion_arterial" class="block text-sm font-medium text-gray-700 mb-1">Presión arterial (mmHg)</label>
+                                        <input type="text" id="presion_arterial" name="presion_arterial" placeholder="Ej: 120/80" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="frecuencia_cardiaca" class="block text-sm font-medium text-gray-700 mb-1">Frecuencia cardíaca (lpm)</label>
+                                        <input type="number" id="frecuencia_cardiaca" name="frecuencia_cardiaca" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="frecuencia_respiratoria" class="block text-sm font-medium text-gray-700 mb-1">Frecuencia respiratoria (rpm)</label>
+                                        <input type="number" id="frecuencia_respiratoria" name="frecuencia_respiratoria" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label for="saturacion_oxigeno" class="block text-sm font-medium text-gray-700 mb-1">Saturación de oxígeno (%)</label>
+                                        <input type="number" id="saturacion_oxigeno" name="saturacion_oxigeno" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="aspecto_general" class="block text-sm font-medium text-gray-700 mb-1">Aspecto general</label>
+                                    <textarea id="aspecto_general" name="aspecto_general" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="cabeza_cuello" class="block text-sm font-medium text-gray-700 mb-1">Cabeza y cuello</label>
+                                    <textarea id="cabeza_cuello" name="cabeza_cuello" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="torax_pulmones" class="block text-sm font-medium text-gray-700 mb-1">Tórax y pulmones</label>
+                                    <textarea id="torax_pulmones" name="torax_pulmones" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="cardiovascular" class="block text-sm font-medium text-gray-700 mb-1">Sistema cardiovascular</label>
+                                    <textarea id="cardiovascular" name="cardiovascular" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="abdomen" class="block text-sm font-medium text-gray-700 mb-1">Abdomen</label>
+                                    <textarea id="abdomen" name="abdomen" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="extremidades" class="block text-sm font-medium text-gray-700 mb-1">Extremidades</label>
+                                    <textarea id="extremidades" name="extremidades" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="neurologico" class="block text-sm font-medium text-gray-700 mb-1">Examen neurológico</label>
+                                    <textarea id="neurologico" name="neurologico" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(7, 6)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(7, 8)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- NUEVA Sección 8: Estudios de Laboratorio y Gabinete -->
+                    <div id="section-8" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">8. Estudios de Laboratorio y Gabinete</h2>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Estudios de laboratorio previos</h3>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label for="biometria_hematica" class="block text-sm font-medium text-gray-700 mb-1">Biometría hemática</label>
+                                            <textarea id="biometria_hematica" name="biometria_hematica" rows="2" placeholder="Resultados relevantes" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="quimica_sanguinea" class="block text-sm font-medium text-gray-700 mb-1">Química sanguínea</label>
+                                            <textarea id="quimica_sanguinea" name="quimica_sanguinea" rows="2" placeholder="Resultados relevantes" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="electrolitos" class="block text-sm font-medium text-gray-700 mb-1">Electrolitos séricos</label>
+                                            <textarea id="electrolitos" name="electrolitos" rows="2" placeholder="Resultados relevantes" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="pruebas_funcion_hepatica" class="block text-sm font-medium text-gray-700 mb-1">Pruebas de función hepática</label>
+                                            <textarea id="pruebas_funcion_hepatica" name="pruebas_funcion_hepatica" rows="2" placeholder="Resultados relevantes" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="pruebas_funcion_renal" class="block text-sm font-medium text-gray-700 mb-1">Pruebas de función renal</label>
+                                            <textarea id="pruebas_funcion_renal" name="pruebas_funcion_renal" rows="2" placeholder="Resultados relevantes" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="otros_laboratorios" class="block text-sm font-medium text-gray-700 mb-1">Otros estudios de laboratorio</label>
+                                            <textarea id="otros_laboratorios" name="otros_laboratorios" rows="2" placeholder="Especifique otros estudios y resultados" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-6">
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Estudios de gabinete previos</h3>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label for="radiografias" class="block text-sm font-medium text-gray-700 mb-1">Radiografías</label>
+                                            <textarea id="radiografias" name="radiografias" rows="2" placeholder="Tipo de estudio y hallazgos" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="ultrasonido" class="block text-sm font-medium text-gray-700 mb-1">Ultrasonido</label>
+                                            <textarea id="ultrasonido" name="ultrasonido" rows="2" placeholder="Tipo de estudio y hallazgos" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="tomografia" class="block text-sm font-medium text-gray-700 mb-1">Tomografía computarizada</label>
+                                            <textarea id="tomografia" name="tomografia" rows="2" placeholder="Tipo de estudio y hallazgos" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="resonancia" class="block text-sm font-medium text-gray-700 mb-1">Resonancia magnética</label>
+                                            <textarea id="resonancia" name="resonancia" rows="2" placeholder="Tipo de estudio y hallazgos" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="electrocardiograma" class="block text-sm font-medium text-gray-700 mb-1">Electrocardiograma</label>
+                                            <textarea id="electrocardiograma" name="electrocardiograma" rows="2" placeholder="Hallazgos" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="otros_gabinete" class="block text-sm font-medium text-gray-700 mb-1">Otros estudios de gabinete</label>
+                                            <textarea id="otros_gabinete" name="otros_gabinete" rows="2" placeholder="Especifique otros estudios y hallazgos" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(8, 7)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(8, 9)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- NUEVA Sección 9: Diagnóstico y Plan de Tratamiento -->
+                    <div id="section-9" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">9. Diagnóstico y Plan de Tratamiento</h2>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="diagnostico_principal" class="block text-sm font-medium text-gray-700 mb-1">Diagnóstico principal</label>
+                                    <textarea id="diagnostico_principal" name="diagnostico_principal" rows="2" placeholder="Diagnóstico principal" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="diagnosticos_secundarios" class="block text-sm font-medium text-gray-700 mb-1">Diagnósticos secundarios</label>
+                                    <textarea id="diagnosticos_secundarios" name="diagnosticos_secundarios" rows="2" placeholder="Diagnósticos secundarios o diferenciales" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="plan_tratamiento" class="block text-sm font-medium text-gray-700 mb-1">Plan de tratamiento</label>
+                                    <textarea id="plan_tratamiento" name="plan_tratamiento" rows="3" placeholder="Describa el plan de tratamiento propuesto" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="medicamentos_recetados" class="block text-sm font-medium text-gray-700 mb-1">Medicamentos recetados</label>
+                                    <textarea id="medicamentos_recetados" name="medicamentos_recetados" rows="3" placeholder="Nombre del medicamento, dosis, vía de administración, frecuencia y duración" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="estudios_solicitados" class="block text-sm font-medium text-gray-700 mb-1">Estudios solicitados</label>
+                                    <textarea id="estudios_solicitados" name="estudios_solicitados" rows="2" placeholder="Estudios de laboratorio o gabinete solicitados" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="interconsultas" class="block text-sm font-medium text-gray-700 mb-1">Interconsultas</label>
+                                    <textarea id="interconsultas" name="interconsultas" rows="2" placeholder="Especialidades a las que se refiere al paciente" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="recomendaciones" class="block text-sm font-medium text-gray-700 mb-1">Recomendaciones generales</label>
+                                    <textarea id="recomendaciones" name="recomendaciones" rows="3" placeholder="Recomendaciones sobre dieta, actividad física, etc." class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="pronostico" class="block text-sm font-medium text-gray-700 mb-1">Pronóstico</label>
+                                    <textarea id="pronostico" name="pronostico" rows="2" placeholder="Pronóstico del paciente" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label for="seguimiento" class="block text-sm font-medium text-gray-700 mb-1">Plan de seguimiento</label>
+                                    <textarea id="seguimiento" name="seguimiento" rows="2" placeholder="Fecha de próxima cita y plan de seguimiento" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(9, 8)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(9, 10)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- NUEVA Sección 10: Notas de Evolución -->
+                    <div id="section-10" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">10. Notas de Evolución</h2>
+                            
+                            <div class="space-y-4">
+                                <p class="text-sm text-gray-700">Esta sección se utilizará para documentar las visitas de seguimiento del paciente.</p>
+                                
+                                <div class="bg-white p-4 rounded-md border border-gray-300">
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Nueva nota de evolución</h3>
+                                    
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label for="fecha_evolucion" class="block text-sm font-medium text-gray-700 mb-1">Fecha de consulta</label>
+                                            <input type="date" id="fecha_evolucion" name="fecha_evolucion" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="motivo_evolucion" class="block text-sm font-medium text-gray-700 mb-1">Motivo de consulta</label>
+                                            <textarea id="motivo_evolucion" name="motivo_evolucion" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="evolucion_sintomas" class="block text-sm font-medium text-gray-700 mb-1">Evolución de síntomas</label>
+                                            <textarea id="evolucion_sintomas" name="evolucion_sintomas" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="hallazgos_evolucion" class="block text-sm font-medium text-gray-700 mb-1">Hallazgos en exploración física</label>
+                                            <textarea id="hallazgos_evolucion" name="hallazgos_evolucion" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="resultados_estudios" class="block text-sm font-medium text-gray-700 mb-1">Resultados de estudios</label>
+                                            <textarea id="resultados_estudios" name="resultados_estudios" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="evaluacion_evolucion" class="block text-sm font-medium text-gray-700 mb-1">Evaluación y plan</label>
+                                            <textarea id="evaluacion_evolucion" name="evaluacion_evolucion" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="cambios_tratamiento" class="block text-sm font-medium text-gray-700 mb-1">Cambios en el tratamiento</label>
+                                            <textarea id="cambios_tratamiento" name="cambios_tratamiento" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                        </div>
+                                        
+                                        <div>
+                                            <label for="proxima_cita" class="block text-sm font-medium text-gray-700 mb-1">Próxima cita</label>
+                                            <input type="date" id="proxima_cita" name="proxima_cita" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-4">
+                                        <button type="button" id="agregar-nota" class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                                            Agregar nota de evolución
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div id="notas-previas" class="mt-6">
+                                    <h3 class="text-md font-medium text-gray-800 mb-2">Notas de evolución previas</h3>
+                                    <div class="bg-white p-4 rounded-md border border-gray-300">
+                                        <p class="text-sm text-gray-500 italic">No hay notas de evolución previas registradas.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(10, 9)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="button" onclick="nextSection(10, 11)" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                                Siguiente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección 11: Confirmación y Envío (antes era la 7) -->
+                    <div id="section-11" class="form-section hidden">
+                        <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                            <h2 class="text-xl font-semibold text-blue-800 mb-4">11. Confirmación y Envío</h2>
+                            
+                            <div class="space-y-4">
+                                <p class="text-gray-700">Por favor, revise la información proporcionada antes de enviar su expediente clínico.</p>
+                                
+                                <div class="bg-white p-4 rounded-md border border-gray-300">
+                                    <p class="text-sm text-gray-700">Al enviar este formulario, confirmo que la información proporcionada es correcta y autorizo su uso para fines médicos de acuerdo con la NOM-004-SSA3-2012 del Expediente Clínico.</p>
+                                    
+                                    <div class="mt-4 flex items-center">
+                                        <input type="checkbox" id="confirmar_info" name="confirmar_info" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="confirmar_info" class="ml-2 text-sm text-gray-700">Confirmo que la información proporcionada es correcta</label>
+                                    </div>
+                                    
+                                    <div class="mt-2 flex items-center">
+                                        <input type="checkbox" id="autorizar_uso" name="autorizar_uso" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                        <label for="autorizar_uso" class="ml-2 text-sm text-gray-700">Autorizo el uso de esta información para fines médicos</label>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label for="comentarios_adicionales" class="block text-sm font-medium text-gray-700 mb-1">Comentarios adicionales (opcional)</label>
+                                    <textarea id="comentarios_adicionales" name="comentarios_adicionales" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button type="button" onclick="prevSection(11, 10)" class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                                Anterior
+                            </button>
+                            <button type="submit" id="submit-btn" class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                                Enviar Expediente
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <div id="success-modal" class="fixed inset-0 flex items-center justify-center z-50 hidden">
+            <div class="absolute inset-0 bg-black opacity-50"></div>
+            <div class="bg-white rounded-lg p-8 max-w-md w-full z-10 shadow-2xl">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-4">
+                        <svg class="h-10 w-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">¡Expediente enviado con éxito!</h3>
+                    <p class="text-gray-600 mb-6">Su información ha sido registrada correctamente en el sistema.</p>
+                    <button type="button" onclick="closeSuccessModal()" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Aceptar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-gray-800 text-white py-6">
+            <div class="container mx-auto px-4 text-center">
+                <p>Expediente Clínico Electrónico conforme a la NOM-004-SSA3-2012</p>
+                <p class="text-sm mt-2">© 2023 Sistema de Expediente Clínico Electrónico</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Variables para controlar el progreso
+        const totalSections = 11;
+        let currentSection = 1;
+        
+        // Función para actualizar la barra de progreso
+        function updateProgressBar() {
+            const progressPercentage = ((currentSection - 1) / (totalSections - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+            document.getElementById('progress-text').textContent = `${Math.round(progressPercentage)}% completado`;
+        }
+        
+        // Función para avanzar a la siguiente sección
+        function nextSection(current, next) {
+            // Validar campos requeridos en la sección actual
+            const currentSectionElement = document.getElementById(`section-${current}`);
+            const requiredFields = currentSectionElement.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value) {
+                    field.classList.add('border-red-500');
+                    isValid = false;
+                } else {
+                    field.classList.remove('border-red-500');
+                }
+            });
+            
+            if (!isValid) {
+                alert('Por favor, complete todos los campos obligatorios.');
+                return;
+            }
+            
+            // Ocultar sección actual y mostrar la siguiente
+            document.getElementById(`section-${current}`).classList.add('hidden');
+            document.getElementById(`section-${next}`).classList.remove('hidden');
+            currentSection = next;
+            updateProgressBar();
+            
+            // Scroll al inicio del formulario
+            window.scrollTo({
+                top: document.getElementById('clinical-record-form').offsetTop - 20,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Función para volver a la sección anterior
+        function prevSection(current, prev) {
+            document.getElementById(`section-${current}`).classList.add('hidden');
+            document.getElementById(`section-${prev}`).classList.remove('hidden');
+            currentSection = prev;
+            updateProgressBar();
+            
+            // Scroll al inicio del formulario
+            window.scrollTo({
+                top: document.getElementById('clinical-record-form').offsetTop - 20,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Mostrar/ocultar campos adicionales según selección
+        document.addEventListener('DOMContentLoaded', function() {
+            // Enfermedades crónicas - Otras
+            document.getElementById('otras_ec').addEventListener('change', function() {
+                document.getElementById('otras_ec_div').style.display = this.checked ? 'block' : 'none';
+            });
+            
+            // Antecedentes familiares
+            document.querySelectorAll('input[name="diabetes_fam"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('diabetes_fam_div').style.display = this.value === 'si' ? 'block' : 'none';
+                });
+            });
+            
+            document.querySelectorAll('input[name="hipertension_fam"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('hipertension_fam_div').style.display = this.value === 'si' ? 'block' : 'none';
+                });
+            });
+            
+            document.querySelectorAll('input[name="cancer_fam"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('cancer_fam_div').style.display = this.value === 'si' ? 'block' : 'none';
+                });
+            });
+            
+            document.querySelectorAll('input[name="cardiacas_fam"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('cardiacas_fam_div').style.display = this.value === 'si' ? 'block' : 'none';
+                });
+            });
+            
+            // Hábitos
+            document.querySelectorAll('input[name="tabaco"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('tabaco_detalle_div').style.display = (this.value === 'si' || this.value === 'ex') ? 'block' : 'none';
+                });
+            });
+            
+            document.querySelectorAll('input[name="alcohol"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('alcohol_detalle_div').style.display = (this.value === 'ocasional' || this.value === 'frecuente') ? 'block' : 'none';
+                });
+            });
+            
+            document.querySelectorAll('input[name="ejercicio"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById('ejercicio_detalle_div').style.display = (this.value !== 'no') ? 'block' : 'none';
+                });
+            });
+            
+            // Cálculo automático de IMC
+            const pesoInput = document.getElementById('peso');
+            const tallaInput = document.getElementById('talla');
+            const imcInput = document.getElementById('imc');
+            
+            function calcularIMC() {
+                if (pesoInput.value && tallaInput.value) {
+                    const peso = parseFloat(pesoInput.value);
+                    const talla = parseFloat(tallaInput.value) / 100; // Convertir cm a m
+                    if (peso > 0 && talla > 0) {
+                        const imc = peso / (talla * talla);
+                        imcInput.value = imc.toFixed(2);
+                    }
+                }
+            }
+            
+            pesoInput.addEventListener('input', calcularIMC);
+            tallaInput.addEventListener('input', calcularIMC);
+            
+            // Agregar nota de evolución
+            document.getElementById('agregar-nota').addEventListener('click', function() {
+                const fecha = document.getElementById('fecha_evolucion').value;
+                const motivo = document.getElementById('motivo_evolucion').value;
+                
+                if (!fecha || !motivo) {
+                    alert('Por favor, complete al menos la fecha y el motivo de la consulta.');
+                    return;
+                }
+                
+                const notasPrevias = document.getElementById('notas-previas');
+                const contenidoActual = notasPrevias.innerHTML;
+                
+                // Crear nueva nota
+                const nuevaNota = `
+                    <h3 class="text-md font-medium text-gray-800 mb-2">Notas de evolución previas</h3>
+                    <div class="bg-white p-4 rounded-md border border-gray-300 mb-4">
+                        <div class="border-b pb-2 mb-2">
+                            <p class="font-medium">Fecha: ${fecha}</p>
+                            <p><strong>Motivo:</strong> ${motivo}</p>
+                        </div>
+                        <p><strong>Evolución:</strong> ${document.getElementById('evolucion_sintomas').value || 'No registrada'}</p>
+                        <p><strong>Hallazgos:</strong> ${document.getElementById('hallazgos_evolucion').value || 'No registrados'}</p>
+                        <p><strong>Plan:</strong> ${document.getElementById('evaluacion_evolucion').value || 'No registrado'}</p>
+                        <p><strong>Próxima cita:</strong> ${document.getElementById('proxima_cita').value || 'No programada'}</p>
+                    </div>
+                    ${contenidoActual.includes('No hay notas') ? '' : contenidoActual.substring(contenidoActual.indexOf('<div class="bg-white'))}
+                `;
+                
+                notasPrevias.innerHTML = nuevaNota;
+                
+                // Limpiar formulario
+                document.getElementById('fecha_evolucion').value = '';
+                document.getElementById('motivo_evolucion').value = '';
+                document.getElementById('evolucion_sintomas').value = '';
+                document.getElementById('hallazgos_evolucion').value = '';
+                document.getElementById('resultados_estudios').value = '';
+                document.getElementById('evaluacion_evolucion').value = '';
+                document.getElementById('cambios_tratamiento').value = '';
+                document.getElementById('proxima_cita').value = '';
+                
+                alert('Nota de evolución agregada correctamente.');
+            });
+            
+            // Envío del formulario
+            document.getElementById('clinical-record-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validar confirmaciones finales
+                if (!document.getElementById('confirmar_info').checked || !document.getElementById('autorizar_uso').checked) {
+                    alert('Debe confirmar la información y autorizar su uso para continuar.');
+                    return;
+                }
+                
+                // Mostrar modal de éxito
+                document.getElementById('success-modal').classList.remove('hidden');
+                
+                // En un caso real, aquí se enviarían los datos al servidor
+                console.log('Formulario enviado con éxito');
+            });
+        });
+        
+        // Cerrar modal de éxito
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+            // Reiniciar formulario
+            document.getElementById('clinical-record-form').reset();
+            // Volver a la primera sección
+            for (let i = 2; i <= totalSections; i++) {
+                document.getElementById(`section-${i}`).classList.add('hidden');
+            }
+            document.getElementById('section-1').classList.remove('hidden');
+            currentSection = 1;
+            updateProgressBar();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968f7530a2f86e66',t:'MTc1NDE1NzQ0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
